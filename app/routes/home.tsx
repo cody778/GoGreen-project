@@ -1,13 +1,17 @@
 import type { Route } from "./+types/home";
-import { Welcome } from "../welcome/welcome";
+import { CreditCard } from "../components/credit-card";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "New React Router App" },
-    { name: "description", content: "Welcome to React Router!" },
+    { title: "My card · GoGreen" },
+    { name: "description", content: "Your GoGreen card." },
   ];
 }
 
 export default function Home() {
-  return <Welcome />;
+  return (
+    <main className="page">
+      <CreditCard holder="Alex Morgan" lastFour="4242" expiry="08/29" />
+    </main>
+  );
 }
