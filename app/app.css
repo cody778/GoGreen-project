@@ -24,12 +24,66 @@ body {
   padding: 28px 24px 48px;
 }
 
+.points-card,
 .credit-card {
   display: flex;
   flex-direction: column;
   aspect-ratio: 1.586;
   padding: 24px;
   border-radius: 16px;
+}
+
+.points-card {
+  justify-content: space-between;
+  border: 1px solid #dce5d8;
+  background: #eaf0e4;
+}
+
+.points-card h1 {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.points-total {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+}
+
+.points-value {
+  font-size: clamp(48px, 14vw, 64px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.points-trend {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: #267237;
+}
+
+.points-trend-down {
+  color: #965024;
+}
+
+.activity-notice {
+  color: #596b5f;
+  font-size: 12px;
+}
+
+.activity-notice {
+  margin: -8px 0 24px;
+}
+
+.credit-card {
   background: #254c3e;
   color: #fff;
 }
@@ -56,11 +110,12 @@ body {
 }
 
 .streak {
-  margin-top: 28px;
+  margin: 24px 0 120px;
 }
 
 .streak-labels {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;

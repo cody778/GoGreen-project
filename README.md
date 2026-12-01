@@ -1,31 +1,87 @@
-# GoGreen
+# Welcome to React Router!
 
-React Router with server-side rendering.
+A modern, production-ready template for building full-stack React applications using React Router.
 
-```sh
+[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+
+## Features
+
+- 🚀 Server-side rendering
+- ⚡️ Hot Module Replacement (HMR)
+- 📦 Asset bundling and optimization
+- 🔄 Data loading and mutations
+- 🔒 TypeScript by default
+- 🎉 TailwindCSS for styling
+- 📖 [React Router docs](https://reactrouter.com/)
+
+## Getting Started
+
+### Installation
+
+Install the dependencies:
+
+```bash
 npm install
+```
+
+### Development
+
+Start the development server with HMR:
+
+```bash
 npm run dev
 ```
 
-## Supabase
+Your application will be available at `http://localhost:5173`.
 
-1. Open the project's [SQL editor](https://supabase.com/dashboard/project/lbzxytpsdzatdlhfggwp/sql/new), paste `supabase/schema.sql`, and run it once.
-2. Copy `.env.example` to `.env`.
-3. Add the project's publishable key from **Settings → API Keys** as `SUPABASE_PUBLISHABLE_KEY`, then restart the dev server.
+## Building for Production
 
-The database has one `transactions` table linked to Supabase Auth users. Amounts use cents or øre: `-4500` means a purchase of `45.00`. Bank account and transaction IDs prevent duplicate imports. The streak can be calculated from completed, flagged transactions instead of stored separately.
+Create a production build:
 
-Signed-in users can read only their own transactions. Writes are reserved for a trusted server integration or the SQL editor. Never put a secret or service-role key in the browser.
-
-`app/lib/supabase.server.ts` creates a request-scoped client for loaders and actions. Return its `headers` with the response so refreshed session cookies are saved. Production hosting must provide the same environment variables.
-
-This prepares storage and the server client. The page still uses sample data; sign-in, bank syncing, and transfers are not connected yet. Set-aside fields record transfer status but do not move money.
-
-## Checks
-
-```sh
-npm run typecheck
+```bash
 npm run build
 ```
 
-Run the production build with `npm start`.
+## Deployment
+
+### Docker Deployment
+
+To build and run using Docker:
+
+```bash
+docker build -t my-app .
+
+# Run the container
+docker run -p 3000:3000 my-app
+```
+
+The containerized application can be deployed to any platform that supports Docker, including:
+
+- AWS ECS
+- Google Cloud Run
+- Azure Container Apps
+- Digital Ocean App Platform
+- Fly.io
+- Railway
+
+### DIY Deployment
+
+If you're familiar with deploying Node applications, the built-in app server is production-ready.
+
+Make sure to deploy the output of `npm run build`
+
+```
+├── package.json
+├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
+├── build/
+│   ├── client/    # Static assets
+│   └── server/    # Server-side code
+```
+
+## Styling
+
+This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
+
+---
+
+Built with ❤️ using React Router.
