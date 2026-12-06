@@ -1,6 +1,7 @@
 import { data } from "react-router";
 import type { Route } from "./+types/home";
 import { CreditCard } from "../components/credit-card";
+import { TabBar } from "../components/tab-bar";
 import { createSupabaseClient } from "../lib/supabase.server";
 
 type CardStats = {
@@ -183,16 +184,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </tbody>
       </table>
 
-      <nav className="tab-bar" aria-label="Main">
-        {tabs.map((tab) => (
-          <button key={tab.label} type="button" aria-current={tab.label === "Home" ? "page" : undefined}>
-            <span className="tab-pill">
-              <img src={tab.icon} alt="" width="22" height="22" />
-            </span>
-            {tab.label}
-          </button>
-        ))}
-      </nav>
+      <TabBar />
     </main>
   );
 }
@@ -206,10 +198,3 @@ const week = [
   { name: "Saturday", state: "upcoming" },
   { name: "Sunday", state: "upcoming" },
 ] as const;
-
-const tabs = [
-  { label: "Home", icon: "/home/tab-home.svg" },
-  { label: "Leaderboard", icon: "/home/tab-trophy.svg" },
-  { label: "Quests", icon: "/home/tab-target.svg" },
-  { label: "Profile", icon: "/home/tab-user.svg" },
-];

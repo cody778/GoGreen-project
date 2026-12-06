@@ -37,7 +37,8 @@ button {
   cursor: pointer;
 }
 
-button:focus-visible {
+button:focus-visible,
+a:focus-visible {
   outline: 2px solid var(--primary-500);
   outline-offset: 2px;
 }
@@ -465,6 +466,7 @@ button:focus-visible {
   transform: translateX(-50%);
 }
 
+.tab-bar a,
 .tab-bar button {
   display: flex;
   flex-direction: column;
@@ -491,4 +493,185 @@ button:focus-visible {
 
 .tab-bar [aria-current="page"] .tab-pill {
   background: var(--primary-tint);
+}
+
+.leaderboard {
+  gap: 16px;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+}
+
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #79708c;
+  border-radius: 999px;
+  background: var(--bg-surface);
+}
+
+.segmented button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.1px;
+}
+
+.segmented [aria-pressed="true"] {
+  background: var(--primary-500);
+  color: #fff;
+}
+
+.avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--primary-500);
+  border-radius: 999px;
+  background: var(--primary-tint);
+  color: var(--primary-300);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.rank-gold {
+  --medal-bg: #fff3dd;
+  --medal-ring: #ffc46b;
+  --medal-text: #9a6418;
+}
+
+.rank-silver {
+  --medal-bg: #f3f4f7;
+  --medal-ring: #b9becb;
+  --medal-text: #5b6275;
+}
+
+.rank-bronze {
+  --medal-bg: #ffede7;
+  --medal-ring: #ff8a6b;
+  --medal-text: #b04a2c;
+  position: relative;
+  margin-bottom: 9px;
+}
+
+.rank-gold,
+.rank-silver,
+.rank-bronze {
+  border: 1.5px solid var(--medal-ring);
+  background: var(--medal-bg);
+}
+
+:is(.rank-gold, .rank-silver, .rank-bronze) .rank-number {
+  color: var(--medal-text);
+}
+
+:is(.rank-gold, .rank-silver, .rank-bronze) .avatar {
+  border: 2.5px solid var(--medal-ring);
+}
+
+.rank-bronze::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -10px;
+  left: 0;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+.ranks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 20px;
+}
+
+.rank-you {
+  border: 1.5px solid var(--primary-500);
+  background: var(--primary-tint);
+}
+
+.rank-number {
+  min-width: 28px;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.rank-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.1px;
+}
+
+.rank-handle {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.rank-days {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.rank-days strong {
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.invite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px;
+  border: 1.5px dashed var(--border-subtle);
+  border-radius: 20px;
+  color: var(--primary-300);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.1px;
 }
