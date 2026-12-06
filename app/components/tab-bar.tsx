@@ -1,7 +1,7 @@
 import { NavLink } from "react-router";
 
 const links = [
-  { to: "/", label: "Home", icon: "tab-home" },
+  { to: "/home", label: "Home", icon: "tab-home" },
   { to: "/leaderboard", label: "Leaderboard", icon: "tab-trophy" },
 ];
 
