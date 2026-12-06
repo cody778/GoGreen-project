@@ -7,28 +7,23 @@ type CreditCardProps = {
 export function CreditCard({ holder, lastFour, expiry }: CreditCardProps) {
   return (
     <section className="credit-card" aria-label="Credit card">
-      <svg
-        className="card-chip"
-        width="36"
-        height="28"
-        viewBox="0 0 36 28"
-        fill="none"
-        aria-hidden="true"
-      >
-        <rect x="0.5" y="0.5" width="35" height="27" rx="6" fill="#d5d1b3" />
-        <path
-          d="M13 1v7l-4 4v4l4 4v7M23 1v7l4 4v4l-4 4v7M1 14h8m18 0h8M13 8h10M13 20h10"
-          stroke="#929780"
-        />
-      </svg>
+      <img className="card-glow-pink" src="/home/card-glow-pink.svg" alt="" width="300" height="300" />
+      <img className="card-glow-violet" src="/home/card-glow-violet.svg" alt="" width="300" height="300" />
+      <img className="card-orbit" src="/home/card-orbit.svg" alt="" width="144" height="126" />
 
-      <p className="card-number" aria-label={`Card ending in ${lastFour}`}>
-        •••• •••• •••• {lastFour}
-      </p>
+      <div className="card-top">
+        <p className="card-label">GoGreen · Habit card</p>
+        <img src="/home/card-chip.svg" alt="" width="36" height="26" />
+      </div>
 
-      <div className="card-bottom">
-        <span>{holder}</span>
-        <span aria-label={`Expires ${expiry}`}>{expiry}</span>
+      <div className="card-details">
+        <p className="card-number" aria-label={`Card ending in ${lastFour}`}>
+          ••••  ••••  ••••  {lastFour}
+        </p>
+        <div className="card-bottom">
+          <span>{holder}</span>
+          <span aria-label={`Expires ${expiry}`}>{expiry}</span>
+        </div>
       </div>
     </section>
   );

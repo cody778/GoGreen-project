@@ -1,0 +1,9 @@
+<svg width="86" height="86" viewBox="0 0 86 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="43" cy="43" r="43" fill="url(#streak-glow-0)"/>
+<defs>
+<radialGradient id="streak-glow-0" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(43 43) scale(43)">
+<stop stop-color="#A79BFF" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#A79BFF" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

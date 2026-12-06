@@ -61,44 +61,57 @@ export function meta({}: Route.MetaArgs) {
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { stats, activityUnavailable } = loaderData;
   const streakDays = stats?.streak_days;
-  const milestoneDays = stats?.milestone_days;
+  const daysToNext = stats
+    ? Math.max(stats.milestone_days - stats.streak_days, 0)
+    : undefined;
 
   return (
     <main className="page">
-      <section className="points-card" aria-labelledby="points-title">
-        <h1 id="points-title">Your points</h1>
-        <div className="points-total">
-          {stats && stats.points_trend !== "steady" && (
-            <span
-              className={`points-trend${stats.points_trend === "down" ? " points-trend-down" : ""}`}
-              role="img"
-              aria-label={stats.points_trend === "up" ? "Points increasing" : "Points decreasing"}
-            >
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  d={stats.points_trend === "up" ? "M12 4 22 20H2Z" : "M2 4h20L12 20Z"}
-                />
-              </svg>
-            </span>
-          )}
-          <p className="points-value">
-            {stats?.points.toLocaleString("en-GB") ?? "—"}
-          </p>
+      <img className="ambient-glow" src="/home/ambient-glow.svg" alt="" width="480" height="388" />
+      <header className="top-bar">
+        <div>
+          <p className="greeting">Good evening,</p>
+          <h1 className="user-name">Username</h1>
         </div>
-      </section>
+        <div className="top-actions">
+          <p className="points-pill">
+            <img src="/home/star.svg" alt="" width="18" height="18" />
+            <span className="sr-only">Points: </span>
+            {stats?.points.toLocaleString("en-GB") ?? "—"}
+            {stats && stats.points_trend !== "steady" && (
+              <span
+                className={`points-trend${stats.points_trend === "down" ? " points-trend-down" : ""}`}
+                role="img"
+                aria-label={stats.points_trend === "up" ? "Points increasing" : "Points decreasing"}
+              >
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d={stats.points_trend === "up" ? "M12 4 22 20H2Z" : "M2 4h20L12 20Z"} />
+                </svg>
+              </span>
+            )}
+          </p>
+          <button type="button" className="icon-button" aria-label="Notifications">
+            <img src="/home/bell.svg" alt="" width="20" height="20" />
+          </button>
+        </div>
+      </header>
 
       <section className="streak" aria-labelledby="streak-title">
+        <div className="streak-symbol" aria-hidden="true">
+          <img className="symbol-glow" src="/home/streak-glow.svg" alt="" width="86" height="86" />
+          <img className="symbol-ring-1" src="/home/streak-ring-1.svg" alt="" width="47.3" height="47.3" />
+          <img className="symbol-ring-2" src="/home/streak-ring-2.png" alt="" width="56.76" height="56.76" />
+          <img className="symbol-core" src="/home/streak-core.svg" alt="" width="61.92" height="61.92" />
+          <img className="symbol-spark-small" src="/home/spark-small.svg" alt="" width="5.16" height="5.16" />
+          <img className="symbol-spark-large" src="/home/spark-large.svg" alt="" width="7.31" height="7.31" />
+        </div>
+        <h2 id="streak-title" className="streak-count">
+          <span className="streak-number">{streakDays ?? "—"}</span>
+          <span className="streak-unit">day streak</span>
+        </h2>
         <div className="streak-labels">
-          <h2 id="streak-title">{streakDays ?? "—"} day streak</h2>
-          {milestoneDays !== undefined && (
-            <span>{milestoneDays}-day milestone</span>
-          )}
+          <span className="level">Level 3</span>
+          {daysToNext !== undefined && <span>{daysToNext} days to level 4</span>}
         </div>
         {stats && (
           <progress
@@ -116,7 +129,39 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </p>
       )}
 
+      <button type="button" className="check-in">
+        <img src="/home/check-large.svg" alt="" width="20" height="20" /> Check in for today
+      </button>
+
+      <ol className="week" aria-label="This week">
+        {week.map((day) => (
+          <li key={day.name} aria-label={`${day.name}: ${day.state}`}>
+            <span className={day.state === "today" ? "week-label-today" : undefined}>
+              {day.name[0]}
+            </span>
+            <span className={`week-dot week-${day.state}`}>
+              {day.state === "done" && <img src="/home/check.svg" alt="" width="16" height="16" />}
+            </span>
+          </li>
+        ))}
+      </ol>
+
       <CreditCard holder="Alex Morgan" lastFour="4242" expiry="08/29" />
+
+      <div className="tiles">
+        <section className="tile">
+          <p className="tile-value">
+            <img src="/home/wallet.svg" alt="" width="20" height="20" /> €126
+          </p>
+          <p className="tile-note tile-note-money">→ Money</p>
+        </section>
+        <section className="tile">
+          <p className="tile-value">
+            <img src="/home/hourglass.svg" alt="" width="20" height="20" /> 1h 52m
+          </p>
+          <p className="tile-note tile-note-time">↓ 38% vs last week</p>
+        </section>
+      </div>
 
       <table className="transactions">
         <caption>Recent transactions</caption>
@@ -137,6 +182,34 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           ))}
         </tbody>
       </table>
+
+      <nav className="tab-bar" aria-label="Main">
+        {tabs.map((tab) => (
+          <button key={tab.label} type="button" aria-current={tab.label === "Home" ? "page" : undefined}>
+            <span className="tab-pill">
+              <img src={tab.icon} alt="" width="22" height="22" />
+            </span>
+            {tab.label}
+          </button>
+        ))}
+      </nav>
     </main>
   );
 }
+
+const week = [
+  { name: "Monday", state: "done" },
+  { name: "Tuesday", state: "done" },
+  { name: "Wednesday", state: "done" },
+  { name: "Thursday", state: "done" },
+  { name: "Friday", state: "today" },
+  { name: "Saturday", state: "upcoming" },
+  { name: "Sunday", state: "upcoming" },
+] as const;
+
+const tabs = [
+  { label: "Home", icon: "/home/tab-home.svg" },
+  { label: "Leaderboard", icon: "/home/tab-trophy.svg" },
+  { label: "Quests", icon: "/home/tab-target.svg" },
+  { label: "Profile", icon: "/home/tab-user.svg" },
+];

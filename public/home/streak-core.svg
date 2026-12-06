@@ -1,0 +1,26 @@
+<svg width="61.92" height="61.92" viewBox="0 0 61.92 61.92" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#streak-core-0)">
+<circle cx="30.96" cy="30.96" r="18.06" fill="url(#streak-core-1)"/>
+</g>
+<defs>
+<filter id="streak-core-0" x="0" y="0" width="61.92" height="61.92" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="bg"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="alpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="6.45"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.654902 0 0 0 0 0.607843 0 0 0 0 1 0 0 0 0.6 0"/>
+<feBlend mode="normal" in2="bg" result="shadow"/>
+<feBlend mode="normal" in="SourceGraphic" in2="shadow" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="alpha"/>
+<feOffset dx="-2.58" dy="-3.44"/>
+<feGaussianBlur stdDeviation="3.01"/>
+<feComposite in2="alpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.45 0"/>
+<feBlend mode="normal" in2="shape" result="inner"/>
+</filter>
+<linearGradient id="streak-core-1" x1="18.06" y1="18.06" x2="43.86" y2="43.86" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF7AC6"/>
+<stop offset="1" stop-color="#A79BFF"/>
+</linearGradient>
+</defs>
+</svg>

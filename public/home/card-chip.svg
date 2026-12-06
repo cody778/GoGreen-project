@@ -1,0 +1,13 @@
+<svg width="36" height="26" viewBox="0 0 36 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g>
+<g clip-path="url(#card-chip-0)">
+<rect width="36" height="26" rx="6" fill="#FFC46B"/>
+<path d="M0 12H8M8 12L13 6M8 12V14M13 6H23M13 6V0M23 6L28 12M23 6V0M28 12H36M28 12V14M0 14H8M8 14L13 20M13 20H23M13 20V26M23 20L28 14M23 20V26M28 14H36" stroke-width="0.8" stroke="#8A5A12" stroke-opacity="0.6"/>
+</g>
+</g>
+<defs>
+<clipPath id="card-chip-0">
+<rect width="36" height="26" rx="6" fill="white"/>
+</clipPath>
+</defs>
+</svg>
