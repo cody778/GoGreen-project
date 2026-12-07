@@ -1,6 +1,8 @@
 .DS_Store
 .env*
+.local.env
 !.env.example
+/.bunq.json
 /node_modules/
 
 # React Router
