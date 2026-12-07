@@ -2,11 +2,12 @@ type CreditCardProps = {
   holder: string;
   lastFour: string;
   expiry: string;
+  color?: "violet" | "ocean" | "berry";
 };
 
-export function CreditCard({ holder, lastFour, expiry }: CreditCardProps) {
+export function CreditCard({ holder, lastFour, expiry, color = "violet" }: CreditCardProps) {
   return (
-    <section className="credit-card" aria-label="Credit card">
+    <section className={`credit-card card-${color}`} aria-label="Credit card">
       <img className="card-glow-pink" src="/home/card-glow-pink.svg" alt="" width="300" height="300" />
       <img className="card-glow-violet" src="/home/card-glow-violet.svg" alt="" width="300" height="300" />
       <img className="card-orbit" src="/home/card-orbit.svg" alt="" width="144" height="126" />

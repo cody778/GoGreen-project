@@ -34,7 +34,7 @@ export default function Welcome() {
 
       <div className="welcome-actions">
         <Link to="/signup" className="button">Get started</Link>
-        <Link to="/home" className="button button-ghost">I already have an account</Link>
+        <Link to="/login" className="button button-ghost">I already have an account</Link>
       </div>
     </main>
   );

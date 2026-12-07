@@ -3,6 +3,7 @@ import { type RouteConfig, index, route } from "@react-router/dev/routes";
 export default [
   index("routes/welcome.tsx"),
   route("home", "routes/home.tsx"),
+  route("login", "routes/login.tsx"),
   route("signup", "routes/signup.tsx"),
   route("onboarding/habits", "routes/onboarding-habits.tsx"),
   route("onboarding/card", "routes/onboarding-card.tsx"),
