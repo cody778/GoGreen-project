@@ -3,7 +3,12 @@ import { data, Form, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/onboarding-habits";
 import { BackButton } from "../components/back-button";
 import { StepProgress } from "../components/step-progress";
+import { habits } from "../lib/habits";
 import { createSupabaseClient } from "../lib/supabase.server";
+
+function isEditing(request: Request) {
+  return new URL(request.url).pathname.startsWith("/profile");
+}
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { supabase, headers } = createSupabaseClient(request);
@@ -13,7 +18,21 @@ export async function loader({ request }: Route.LoaderArgs) {
     return redirect("/login", { headers });
   }
 
-  return data(null, { headers });
+  if (!isEditing(request)) {
+    return data({ editing: false, selected: [] }, { headers });
+  }
+
+  const { data: saved, error } = await supabase
+    .from("user_habits")
+    .select("habits")
+    .eq("user_id", auth.user.id)
+    .maybeSingle<{ habits: string[] }>();
+
+  if (error) {
+    throw data("We couldn’t load your habits.", { status: 503, headers });
+  }
+
+  return data({ editing: true, selected: saved?.habits ?? [] }, { headers });
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -34,7 +53,7 @@ export async function action({ request }: Route.ActionArgs) {
     return data({ error: "We couldn’t save your habits. Please try again." }, { status: 500, headers });
   }
 
-  return redirect("/onboarding/card", { headers });
+  return redirect(isEditing(request) ? "/profile" : "/onboarding/card", { headers });
 }
 
 export function meta({}: Route.MetaArgs) {
@@ -44,8 +63,9 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export default function OnboardingHabits({ actionData }: Route.ComponentProps) {
-  const [selectedHabits, setSelectedHabits] = useState<string[]>([]);
+export default function OnboardingHabits({ loaderData, actionData }: Route.ComponentProps) {
+  const { editing } = loaderData;
+  const [selectedHabits, setSelectedHabits] = useState<string[]>(loaderData.selected);
   const navigation = useNavigation();
   const submitting = navigation.formMethod === "POST";
 
@@ -57,8 +77,8 @@ export default function OnboardingHabits({ actionData }: Route.ComponentProps) {
 
   return (
     <main className="page onboarding">
-      <BackButton to="/signup" />
-      <StepProgress step={1} />
+      <BackButton to={editing ? "/profile" : "/signup"} />
+      {!editing && <StepProgress step={1} />}
 
       <header className="onboarding-header">
         <h1 className="screen-title">What do you want to break?</h1>
@@ -100,20 +120,9 @@ export default function OnboardingHabits({ actionData }: Route.ComponentProps) {
           className="button"
           disabled={selectedHabits.length === 0 || submitting}
         >
-          {submitting ? "Saving…" : `Continue · ${selectedHabits.length} selected`}
+          {submitting ? "Saving…" : `${editing ? "Save" : "Continue"} · ${selectedHabits.length} selected`}
         </button>
       </Form>
     </main>
   );
 }
-
-const habits = [
-  { name: "Doomscrolling", icon: "/onboarding/phone.svg" },
-  { name: "Vaping", icon: "/onboarding/cigarette.svg" },
-  { name: "Alcohol", icon: "/onboarding/wine.svg" },
-  { name: "Sugar", icon: "/onboarding/candy.svg" },
-  { name: "Gaming", icon: "/onboarding/gamepad.svg" },
-  { name: "Caffeine", icon: "/onboarding/coffee.svg" },
-  { name: "Staying up late", icon: "/onboarding/moon.svg" },
-  { name: "Impulse buying", icon: "/onboarding/cart.svg" },
-];

@@ -10,4 +10,7 @@ export default [
   route("onboarding/privacy", "routes/onboarding-privacy.tsx"),
   route("leaderboard", "routes/leaderboard.tsx"),
   route("quests", "routes/quests.tsx"),
+  route("profile", "routes/profile.tsx"),
+  route("profile/edit", "routes/profile-edit.tsx"),
+  route("profile/habits", "routes/onboarding-habits.tsx", { id: "profile-habits" }),
 ] satisfies RouteConfig;
