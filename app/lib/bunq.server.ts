@@ -15,6 +15,7 @@ type BunqItem = {
   ServerPublicKey?: { server_public_key: string };
   UserPerson?: { id: number };
   UserCompany?: { id: number };
+  UserApiKey?: { id: number };
 };
 
 async function post(path: string, values: object, installation?: Installation) {
@@ -57,6 +58,44 @@ async function post(path: string, values: object, installation?: Installation) {
   return result.Response;
 }
 
+async function createInstallation(apiKey: string): Promise<Installation> {
+  const { publicKey, privateKey } = generateKeyPairSync("rsa", {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: "spki", format: "pem" },
+    privateKeyEncoding: { type: "pkcs8", format: "pem" },
+  });
+  const result = await post("/installation", { client_public_key: publicKey });
+  const token = result.find((item) => item.Token)?.Token?.token;
+  const serverPublicKey = result.find((item) => item.ServerPublicKey)?.ServerPublicKey?.server_public_key;
+  if (!token || !serverPublicKey) throw new Error("bunq did not return installation details.");
+
+  const keyHash = createHash("sha256").update(apiKey).digest("hex");
+  return { keyHash, privateKey, token, serverPublicKey };
+}
+
+async function registerDevice(apiKey: string, installation: Installation) {
+  const result = await post("/device-server", { description: "GoGreen", secret: apiKey }, installation);
+  const deviceId = result.find((item) => item.Id)?.Id?.id;
+  if (!deviceId) throw new Error("bunq did not return a device ID.");
+  installation.deviceId = deviceId;
+}
+
+async function openSession(apiKey: string, installation: Installation) {
+  const result = await post("/session-server", { secret: apiKey }, installation);
+  const token = result.find((item) => item.Token)?.Token?.token;
+  const user = result.find((item) => item.UserApiKey || item.UserPerson || item.UserCompany);
+  const userId = user?.UserApiKey?.id ?? user?.UserPerson?.id ?? user?.UserCompany?.id;
+  if (!token || !userId) throw new Error("bunq did not return session details.");
+  return { token, userId };
+}
+
+export async function createBunqUserConnection(accessToken: string) {
+  const installation = await createInstallation(accessToken);
+  await registerDevice(accessToken, installation);
+  const { userId } = await openSession(accessToken, installation);
+  return { accessToken, installation, userId };
+}
+
 export async function connectBunq() {
   const apiKey = process.env.BUNQ_API_KEY?.trim();
   if (!apiKey) throw new Error("Set BUNQ_API_KEY in .env.");
@@ -76,34 +115,14 @@ export async function connectBunq() {
   }
 
   if (!installation) {
-    const { publicKey, privateKey } = generateKeyPairSync("rsa", {
-      modulusLength: 2048,
-      publicKeyEncoding: { type: "spki", format: "pem" },
-      privateKeyEncoding: { type: "pkcs8", format: "pem" },
-    });
-    const result = await post("/installation", { client_public_key: publicKey });
-    const token = result.find((item) => item.Token)?.Token?.token;
-    const serverPublicKey = result.find((item) => item.ServerPublicKey)?.ServerPublicKey?.server_public_key;
-    if (!token || !serverPublicKey) throw new Error("bunq did not return installation details.");
-
-    installation = { keyHash, privateKey, token, serverPublicKey };
+    installation = await createInstallation(apiKey);
     await writeFile(".bunq.json", JSON.stringify(installation), { mode: 0o600, flag: "wx" });
   }
 
   if (!installation.deviceId) {
-    const result = await post("/device-server", { description: "GoGreen local", secret: apiKey }, installation);
-    const deviceId = result.find((item) => item.Id)?.Id?.id;
-    if (!deviceId) throw new Error("bunq did not return a device ID.");
-
-    installation.deviceId = deviceId;
+    await registerDevice(apiKey, installation);
     await writeFile(".bunq.json", JSON.stringify(installation), { mode: 0o600 });
   }
 
-  const result = await post("/session-server", { secret: apiKey }, installation);
-  const token = result.find((item) => item.Token)?.Token?.token;
-  const user = result.find((item) => item.UserPerson || item.UserCompany);
-  const userId = user?.UserPerson?.id ?? user?.UserCompany?.id;
-  if (!token || !userId) throw new Error("bunq did not return session details.");
-
-  return { token, userId };
+  return openSession(apiKey, installation);
 }
