@@ -1100,6 +1100,194 @@ button:focus-visible {
   letter-spacing: -0.1px;
 }
 
+.quests {
+  padding-top: 8px;
+}
+
+.balance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--primary-300);
+  border-radius: 28px;
+  background: #ede4ff;
+}
+
+.balance-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.balance-label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.balance-number {
+  font-family: var(--font-display);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.balance-note {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.balance-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.reward,
+.quest {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 20px;
+}
+
+.reward {
+  border: 1.5px solid var(--accent-amber);
+  background: var(--bg-surface);
+}
+
+.quest-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--primary-tint);
+}
+
+.reward-icon {
+  background: #fff5e7;
+}
+
+.quest-icon-done {
+  background: var(--primary-500);
+}
+
+.quest-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.quest .quest-text {
+  gap: 8px;
+}
+
+.quest-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.1px;
+}
+
+.quest-note {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.reward-cost {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--accent-amber);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.1px;
+  white-space: nowrap;
+}
+
+.quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.quest-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quest-reward {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-amber);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.quest progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid var(--text-muted);
+  border-radius: 99px;
+  background: var(--bg-elevated);
+}
+
+.quest progress::-webkit-progress-bar {
+  background: var(--bg-elevated);
+}
+
+.quest progress::-webkit-progress-value {
+  border-radius: 99px;
+  background: var(--primary-500);
+}
+
+.quest progress::-moz-progress-bar {
+  border-radius: 99px;
+  background: var(--primary-500);
+}
+
 .card-violet {
   background: linear-gradient(136deg, #2a1f7a 0%, #4b3bc4 62.5%);
 }

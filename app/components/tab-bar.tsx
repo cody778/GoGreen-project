@@ -3,10 +3,10 @@ import { NavLink } from "react-router";
 const links = [
   { to: "/home", label: "Home", icon: "tab-home" },
   { to: "/leaderboard", label: "Leaderboard", icon: "tab-trophy" },
+  { to: "/quests", label: "Quests", icon: "tab-target" },
 ];
 
 const comingSoon = [
-  { label: "Quests", icon: "tab-target" },
   { label: "Profile", icon: "tab-user" },
 ];
 

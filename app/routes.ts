@@ -9,4 +9,5 @@ export default [
   route("onboarding/card", "routes/onboarding-card.tsx"),
   route("onboarding/privacy", "routes/onboarding-privacy.tsx"),
   route("leaderboard", "routes/leaderboard.tsx"),
+  route("quests", "routes/quests.tsx"),
 ] satisfies RouteConfig;
