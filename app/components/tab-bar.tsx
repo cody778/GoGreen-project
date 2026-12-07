@@ -1,43 +1,41 @@
 import { NavLink } from "react-router";
 
-const links = [
+const tabs = [
   { to: "/home", label: "Home", icon: "tab-home" },
   { to: "/leaderboard", label: "Leaderboard", icon: "tab-trophy" },
-];
-
-const comingSoon = [
   { label: "Quests", icon: "tab-target" },
-  { label: "Profile", icon: "tab-user" },
+  { to: "/profile", label: "Profile", icon: "tab-user" },
 ];
 
 export function TabBar() {
   return (
     <nav className="tab-bar" aria-label="Main">
-      {links.map((link) => (
-        <NavLink key={link.to} to={link.to} end>
-          {({ isActive }) => (
-            <>
-              <span className="tab-pill">
-                <img
-                  src={`/home/${link.icon}${isActive ? "-active" : ""}.svg`}
-                  alt=""
-                  width="22"
-                  height="22"
-                />
-              </span>
-              {link.label}
-            </>
-          )}
-        </NavLink>
-      ))}
-      {comingSoon.map((tab) => (
-        <button key={tab.label} type="button">
-          <span className="tab-pill">
-            <img src={`/home/${tab.icon}.svg`} alt="" width="22" height="22" />
-          </span>
-          {tab.label}
-        </button>
-      ))}
+      {tabs.map((tab) =>
+        tab.to ? (
+          <NavLink key={tab.label} to={tab.to} end>
+            {({ isActive }) => (
+              <>
+                <span className="tab-pill">
+                  <img
+                    src={`/home/${tab.icon}${isActive ? "-active" : ""}.svg`}
+                    alt=""
+                    width="22"
+                    height="22"
+                  />
+                </span>
+                {tab.label}
+              </>
+            )}
+          </NavLink>
+        ) : (
+          <button key={tab.label} type="button">
+            <span className="tab-pill">
+              <img src={`/home/${tab.icon}.svg`} alt="" width="22" height="22" />
+            </span>
+            {tab.label}
+          </button>
+        ),
+      )}
     </nav>
   );
 }

@@ -3,6 +3,7 @@ import type { Route } from "./+types/signup";
 import { BackButton } from "../components/back-button";
 import { Field } from "../components/field";
 import { createSupabaseClient } from "../lib/supabase.server";
+import { validateEmail, validatePassword, validateUsername } from "../lib/validation";
 
 type SignUpErrors = {
   username?: string;
@@ -14,24 +15,20 @@ type SignUpErrors = {
 function validate(username: string, email: string, password: string) {
   const errors: SignUpErrors = {};
 
-  if (!username) {
-    errors.username = "Enter a username.";
-  } else if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
-    errors.username = "Use 3–20 letters, numbers or underscores.";
+  const usernameError = validateUsername(username);
+  const emailError = validateEmail(email);
+  const passwordError = validatePassword(password);
+
+  if (usernameError) {
+    errors.username = usernameError;
   }
 
-  if (!email) {
-    errors.email = "Enter your email.";
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errors.email = "Enter a valid email, like name@email.com.";
+  if (emailError) {
+    errors.email = emailError;
   }
 
-  if (!password) {
-    errors.password = "Enter a password.";
-  } else if (password.length < 8) {
-    errors.password = "Use at least 8 characters.";
-  } else if (password.length > 72) {
-    errors.password = "Use 72 characters or fewer.";
+  if (passwordError) {
+    errors.password = passwordError;
   }
 
   return errors;

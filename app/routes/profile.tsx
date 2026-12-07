@@ -1,0 +1,247 @@
+import { useRef } from "react";
+import { data, Form, Link, redirect, useNavigation } from "react-router";
+import type { Route } from "./+types/profile";
+import { TabBar } from "../components/tab-bar";
+import { habits } from "../lib/habits";
+import { createSupabaseClient } from "../lib/supabase.server";
+
+type ProfileRow = {
+  username: string;
+  created_at: string;
+};
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const { supabase, headers } = createSupabaseClient(request);
+  const { data: auth } = await supabase.auth.getUser();
+
+  if (!auth.user) {
+    throw redirect("/login", { headers });
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("username, created_at")
+    .eq("id", auth.user.id)
+    .maybeSingle<ProfileRow>();
+
+  const { data: saved } = await supabase
+    .from("user_habits")
+    .select("habits")
+    .eq("user_id", auth.user.id)
+    .maybeSingle<{ habits: string[] }>();
+
+  return data(
+    {
+      selectedHabits: saved?.habits ?? [],
+      username: profile?.username ?? "Username",
+      joined: profile?.created_at ?? auth.user.created_at,
+    },
+    { headers },
+  );
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const intent = (await request.formData()).get("intent");
+  const { supabase, headers } = createSupabaseClient(request);
+
+  if (intent === "delete") {
+    const { error } = await supabase.rpc("delete_account");
+
+    if (error) {
+      return data(
+        { intent, error: "We couldn’t delete your account. Please try again." },
+        { status: 500, headers },
+      );
+    }
+  }
+
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+
+  if (error && intent !== "delete") {
+    return data(
+      { intent, error: "We couldn’t log you out. Please try again." },
+      { status: 500, headers },
+    );
+  }
+
+  return redirect("/", { headers });
+}
+
+export function meta({}: Route.MetaArgs) {
+  return [
+    { title: "Profile · Resetly" },
+    { name: "description", content: "Your streak, habits and settings." },
+  ];
+}
+
+export default function Profile({ loaderData, actionData }: Route.ComponentProps) {
+  const { username, joined, selectedHabits } = loaderData;
+  const navigation = useNavigation();
+  const submitting = navigation.formMethod === "POST";
+  const deleteDialog = useRef<HTMLDialogElement>(null);
+
+  return (
+    <main className="page profile">
+      <img
+        src="/profile/ambient-glow.svg"
+        className="ambient-glow"
+        alt=""
+        width="520"
+        height="360"
+      />
+
+      <h1 className="page-title">Profile</h1>
+
+      <div className="profile-user">
+        <span className="avatar" aria-hidden="true">{username[0].toUpperCase()}</span>
+        <div className="profile-info">
+          <p className="user-name">{username}</p>
+          <p className="profile-note">Joined {formatMonth(joined)}</p>
+        </div>
+        <Link to="/profile/edit" className="icon-button" aria-label="Edit profile">
+          <img src="/profile/pen.svg" alt="" width="20" height="20" />
+        </Link>
+      </div>
+
+      <ul className="profile-stats" aria-label="Your stats">
+        {stats.map((stat) => (
+          <li key={stat.label}>
+            <span className="user-name" style={{ color: stat.color }}>{stat.value}</span>
+            <span className="profile-note">{stat.label}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="profile-heading">
+        <h2>Your streak evolution</h2>
+        <p className="profile-note">Level {level} of {stages.length}</p>
+      </div>
+      <section className="evolution" aria-label="Your streak evolution">
+        <ol className="stages">
+          {stages.map((stage, index) => (
+            <li
+              key={stage}
+              className={index + 1 > level ? "stage-locked" : undefined}
+              aria-current={index + 1 === level ? "step" : undefined}
+            >
+              <img src={`/profile/symbol-${index + 1}.svg`} alt="" width="56" height="56" />
+              {stage}
+            </li>
+          ))}
+        </ol>
+        <div className="level-progress">
+          <div className="level-track" />
+          <p className="profile-note">8 days to level 4</p>
+        </div>
+      </section>
+
+      <div className="profile-heading">
+        <h2>My habits</h2>
+      </div>
+      <div className="habits">
+        {habits
+          .filter((habit) => selectedHabits.includes(habit.name))
+          .map((habit) => (
+            <span key={habit.name} className="habit-chip">
+              <img src={habit.icon} alt="" width="20" height="20" />
+              {habit.name}
+            </span>
+          ))}
+        <Link to="/profile/habits" className="habit-chip habit-chip-custom">
+          <img src="/profile/pen-purple.svg" alt="" width="20" height="20" />
+          Edit habits
+        </Link>
+      </div>
+
+      <div className="profile-heading">
+        <h2>Settings</h2>
+      </div>
+      <div className="settings">
+        <button type="button">
+          <img src="/profile/users.svg" alt="" width="20" height="20" />
+          <span>Friends</span>
+          <span className="profile-note">12</span>
+          <img src="/profile/chevron-right.svg" alt="" width="20" height="20" />
+        </button>
+        <label>
+          <img src="/home/bell.svg" alt="" width="20" height="20" />
+          <span>Notifications</span>
+          <input type="checkbox" role="switch" className="toggle" defaultChecked />
+        </label>
+        <button type="button">
+          <img src="/profile/shield.svg" alt="" width="20" height="20" />
+          <span>Privacy policy</span>
+          <img src="/profile/chevron-right.svg" alt="" width="20" height="20" />
+        </button>
+      </div>
+
+      <div className="profile-actions">
+        <Form method="post">
+          <button
+            type="submit"
+            name="intent"
+            value="logout"
+            className="button button-secondary"
+            disabled={submitting}
+          >
+            Log out
+          </button>
+        </Form>
+        {actionData?.intent === "logout" && (
+          <p className="field-error" role="alert">{actionData.error}</p>
+        )}
+        <button
+          type="button"
+          className="button button-ghost button-danger"
+          onClick={() => deleteDialog.current?.showModal()}
+        >
+          Delete account
+        </button>
+      </div>
+
+      <dialog ref={deleteDialog} className="confirm" aria-labelledby="delete-title">
+        <h2 id="delete-title" className="user-name">Delete your account?</h2>
+        <p className="screen-intro">
+          Your streak, points and habits will be gone for good. You can’t undo this.
+        </p>
+        {actionData?.intent === "delete" && (
+          <p className="field-error" role="alert">{actionData.error}</p>
+        )}
+        <Form method="post" className="profile-actions">
+          <button type="button" className="button" onClick={() => deleteDialog.current?.close()}>
+            Keep my account
+          </button>
+          <button
+            type="submit"
+            name="intent"
+            value="delete"
+            className="button button-ghost button-danger"
+            disabled={submitting}
+          >
+            Delete account
+          </button>
+        </Form>
+      </dialog>
+
+      <TabBar />
+    </main>
+  );
+}
+
+function formatMonth(date: string) {
+  return new Date(date).toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+const stats = [
+  { label: "Day streak", value: "42", color: "var(--primary-300)" },
+  { label: "Best streak", value: "58", color: "var(--accent-amber)" },
+  { label: "Points", value: "1,250", color: "var(--accent-sky)" },
+];
+
+const level = 3;
+
+const stages = ["Day 1", "Day 7", "Day 30", "Day 50", "Day 100"];

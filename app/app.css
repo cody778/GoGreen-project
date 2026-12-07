@@ -1133,3 +1133,252 @@ button:focus-visible {
   outline: 2px solid var(--primary-500);
   outline-offset: 7px;
 }
+
+.profile {
+  gap: 16px;
+}
+
+.profile .ambient-glow {
+  top: -98px;
+}
+
+.profile-user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-user .avatar {
+  width: 76px;
+  height: 76px;
+  border-width: 2.5px;
+  font-size: 29px;
+}
+
+.profile-user .icon-button {
+  flex-shrink: 0;
+  border-color: var(--border-strong);
+}
+
+.profile .user-name {
+  margin-top: 0;
+}
+
+.profile-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-note {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.profile-stats {
+  display: flex;
+  gap: 10px;
+}
+
+.profile-stats li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  background: var(--bg-surface);
+}
+
+.profile-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.profile-heading h2 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.evolution {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 24px;
+  background: var(--bg-surface);
+}
+
+.stages {
+  display: flex;
+  justify-content: space-between;
+}
+
+.stages li {
+  display: flex;
+  flex: 0 1 56px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.stages [aria-current="step"] {
+  color: var(--primary-300);
+  font-weight: 700;
+}
+
+.stages .stage-locked {
+  color: var(--text-muted);
+}
+
+.stage-locked img {
+  opacity: 0.25;
+}
+
+.level-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.level-track {
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid var(--text-muted);
+  border-radius: 99px;
+  background: var(--bg-elevated);
+}
+
+.level-track::before {
+  display: block;
+  width: 60%;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--primary-500);
+  content: "";
+}
+
+.profile .habits {
+  gap: 8px;
+  margin-top: 0;
+}
+
+.settings {
+  padding: 0 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 24px;
+  background: var(--bg-surface);
+}
+
+.settings > * {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 60px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.1px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings > * + * {
+  height: 61px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.settings img + span {
+  flex: 1;
+}
+
+.settings .profile-note {
+  letter-spacing: 0;
+}
+
+.toggle {
+  appearance: none;
+  width: 52px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  cursor: pointer;
+}
+
+.toggle::before {
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin: 3px;
+  border-radius: 999px;
+  background: #fff;
+  transition: transform 0.15s ease-out;
+  content: "";
+}
+
+.toggle:checked {
+  background: var(--primary-500);
+}
+
+.toggle:checked::before {
+  transform: translateX(20px);
+}
+
+.toggle:focus-visible {
+  outline: 2px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+.profile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.button-danger,
+.button-danger:disabled {
+  background: transparent;
+  color: #a3294c;
+}
+
+.confirm {
+  width: calc(100% - 48px);
+  max-width: 400px;
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 24px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.confirm[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.confirm::backdrop {
+  background: rgba(32, 26, 54, 0.5);
+}
