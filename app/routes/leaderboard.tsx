@@ -1,6 +1,9 @@
 import { useState } from "react";
+import { data, redirect } from "react-router";
 import type { Route } from "./+types/leaderboard";
 import { TabBar } from "../components/tab-bar";
+import { levelFor } from "../lib/streak";
+import { createSupabaseClient } from "../lib/supabase.server";
 
 type Player = {
   rank: number;
@@ -11,27 +14,46 @@ type Player = {
   you?: boolean;
 };
 
-const friends: Player[] = [
-  { rank: 1, name: "user1", handle: "user1", level: 4, days: 73 },
-  { rank: 2, name: "user2", handle: "user2", level: 4, days: 51 },
-  { rank: 3, name: "user3", handle: "user3", level: 3, days: 44 },
-  { rank: 4, name: "user4", handle: "user4", level: 3, days: 44 },
-  { rank: 5, name: "You", handle: "username", level: 3, days: 42, you: true },
-  { rank: 6, name: "user5", handle: "user5", level: 2, days: 12 },
-  { rank: 7, name: "user6", handle: "user6", level: 2, days: 9 },
-];
-
-const global: Player[] = [
-  { rank: 1, name: "user7", handle: "user7", level: 5, days: 412 },
-  { rank: 2, name: "user8", handle: "user8", level: 5, days: 388 },
-  { rank: 3, name: "user9", handle: "user9", level: 5, days: 351 },
-  { rank: 4, name: "user10", handle: "user10", level: 5, days: 340 },
-  { rank: 5, name: "user11", handle: "user11", level: 5, days: 322 },
-  { rank: 6, name: "user12", handle: "user12", level: 5, days: 310 },
-  { rank: 1284, name: "You", handle: "username", level: 3, days: 42, you: true },
-];
-
 const medals = ["gold", "silver", "bronze"];
+
+
+type LeaderboardRow = { rank: number; username: string; streak_days: number; is_me: boolean };
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const { supabase, headers } = createSupabaseClient(request);
+  const { data: auth } = await supabase.auth.getUser();
+
+  if (!auth.user) {
+    throw redirect("/login", { headers });
+  }
+
+  const { data: result, error } = await supabase.rpc("leaderboard");
+  const rows = result as LeaderboardRow[] | null;
+
+  if (error || !rows) {
+    return data({ friends: [] as Player[], global: [] as Player[], unavailable: true }, { headers });
+  }
+
+  const players: Player[] = rows.map((row, index) => ({
+    rank: index + 1,
+    name: row.username,
+    handle: row.username,
+    level: levelFor(row.streak_days),
+    days: row.streak_days,
+    you: row.is_me,
+  }));
+  const top = players.slice(0, 10);
+  const me = players.find((player) => player.you);
+
+  return data(
+    {
+      friends: me ? [{ ...me, rank: 1 }] : [],
+      global: me && !top.includes(me) ? [...top, me] : top,
+      unavailable: false,
+    },
+    { headers },
+  );
+}
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -40,7 +62,8 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export default function Leaderboard() {
+export default function Leaderboard({ loaderData }: Route.ComponentProps) {
+  const { friends, global, unavailable } = loaderData;
   const [scope, setScope] = useState<"friends" | "global">("friends");
   const players = scope === "friends" ? friends : global;
 
@@ -60,6 +83,12 @@ export default function Leaderboard() {
           </button>
         ))}
       </div>
+
+      {unavailable && (
+        <p className="activity-notice" role="status">
+          The leaderboard couldn’t be loaded. Please try again.
+        </p>
+      )}
 
       <ol className="ranks" aria-label="Ranking">
         {players.map((player) => (
@@ -97,12 +126,12 @@ export default function Leaderboard() {
 }
 
 function rowClass(player: Player) {
-  const medal = medals[player.rank - 1];
+  const medal = player.days > 0 ? medals[player.rank - 1] : undefined;
   return ["rank-row", medal && `rank-${medal}`, player.you && "rank-you"]
     .filter(Boolean)
     .join(" ");
 }
 
 function initials(player: Player) {
-  return player.you ? "Me" : `U${player.name.slice(4)}`;
+  return player.you ? "Me" : player.name[0].toUpperCase();
 }

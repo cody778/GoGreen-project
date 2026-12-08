@@ -259,31 +259,6 @@ button:focus-visible {
   text-transform: uppercase;
 }
 
-.streak progress {
-  display: block;
-  appearance: none;
-  width: 100%;
-  height: 8px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 99px;
-  background: var(--bg-base);
-}
-
-.streak progress::-webkit-progress-bar {
-  background: var(--bg-base);
-}
-
-.streak progress::-webkit-progress-value {
-  border-radius: 99px;
-  background: linear-gradient(90deg, #ff7ac6, #8b7cf6);
-}
-
-.streak progress::-moz-progress-bar {
-  border-radius: 99px;
-  background: linear-gradient(90deg, #ff7ac6, #8b7cf6);
-}
-
 .activity-notice {
   color: var(--text-muted);
   font-size: 13px;
@@ -1337,6 +1312,8 @@ button:focus-visible {
   white-space: nowrap;
 }
 
+.streak progress,
+.level-progress progress,
 .quest progress {
   display: block;
   appearance: none;
@@ -1348,15 +1325,21 @@ button:focus-visible {
   background: var(--bg-elevated);
 }
 
+.streak progress::-webkit-progress-bar,
+.level-progress progress::-webkit-progress-bar,
 .quest progress::-webkit-progress-bar {
   background: var(--bg-elevated);
 }
 
+.streak progress::-webkit-progress-value,
+.level-progress progress::-webkit-progress-value,
 .quest progress::-webkit-progress-value {
   border-radius: 99px;
   background: var(--primary-500);
 }
 
+.streak progress::-moz-progress-bar,
+.level-progress progress::-moz-progress-bar,
 .quest progress::-moz-progress-bar {
   border-radius: 99px;
   background: var(--primary-500);
@@ -1520,23 +1503,6 @@ button:focus-visible {
   flex-direction: column;
   gap: 8px;
   padding: 0 8px;
-}
-
-.level-track {
-  height: 8px;
-  overflow: hidden;
-  border: 1px solid var(--text-muted);
-  border-radius: 99px;
-  background: var(--bg-elevated);
-}
-
-.level-track::before {
-  display: block;
-  width: 60%;
-  height: 100%;
-  border-radius: 99px;
-  background: var(--primary-500);
-  content: "";
 }
 
 .profile .habits {
