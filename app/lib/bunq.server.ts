@@ -34,7 +34,7 @@ type BunqItem = {
   };
 };
 
-type BunqAccount = { id: number; status: string };
+type BunqAccount = { id: number; status: string; description?: string; currency?: string };
 
 type BunqCard = {
   id: number;
@@ -150,11 +150,7 @@ export async function listBunqCards(connection: Awaited<ReturnType<typeof create
   }).sort((a, b) => Number(b.active) - Number(a.active) || a.id - b.id);
 }
 
-export async function listBunqTransactions(connection: Awaited<ReturnType<typeof createBunqUserConnection>>) {
-  const { installation, accessToken } = connection;
-  const { token, userId } = await openSession(accessToken, installation);
-  if (userId !== connection.userId) throw new Error("The bunq connection belongs to a different user.");
-
+async function loadAccounts(userId: number, installation: Installation, token: string) {
   const accounts: BunqAccount[] = [];
   let path: string | undefined = `/user/${userId}/monetary-account?count=200`;
   while (path) {
@@ -166,7 +162,28 @@ export async function listBunqTransactions(connection: Awaited<ReturnType<typeof
     }
     path = page.Pagination?.older_url?.replace(/^\/v1/, "");
   }
+  return accounts;
+}
 
+export async function listBunqAccounts(connection: Awaited<ReturnType<typeof createBunqUserConnection>>) {
+  const { installation, accessToken } = connection;
+  const { token, userId } = await openSession(accessToken, installation);
+  if (userId !== connection.userId) throw new Error("The bunq connection belongs to a different user.");
+
+  const accounts = await loadAccounts(userId, installation, token);
+  return accounts.map((account) => ({
+    id: account.id,
+    name: account.description?.trim() || "bunq account",
+    currency: account.currency ?? "",
+  }));
+}
+
+export async function listBunqTransactions(connection: Awaited<ReturnType<typeof createBunqUserConnection>>) {
+  const { installation, accessToken } = connection;
+  const { token, userId } = await openSession(accessToken, installation);
+  if (userId !== connection.userId) throw new Error("The bunq connection belongs to a different user.");
+
+  const accounts = await loadAccounts(userId, installation, token);
   const transactions = [];
   for (const account of accounts) {
     const result = await request(`/user/${userId}/monetary-account/${account.id}/payment?count=3`, undefined, installation, token);

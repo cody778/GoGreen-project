@@ -179,6 +179,11 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
         <h2>Settings</h2>
       </div>
       <div className="settings">
+        <Link to="/profile/bunq">
+          <img src="/home/wallet.svg" alt="" width="20" height="20" />
+          <span>Card & bunq settings</span>
+          <img src="/profile/chevron-right.svg" alt="" width="20" height="20" />
+        </Link>
         <button type="button">
           <img src="/profile/users.svg" alt="" width="20" height="20" />
           <span>Friends</span>

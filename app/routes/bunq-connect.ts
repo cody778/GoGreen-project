@@ -15,16 +15,17 @@ export async function action({ request }: Route.ActionArgs) {
   }
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return redirect("/login", { headers });
+  const returnTo = (await request.formData()).get("returnTo") === "/profile/bunq" ? "/profile/bunq" : "/onboarding/card";
 
   try {
     const config = getBunqOAuthConfig();
     if (new URL(request.url).origin !== new URL(config.redirectUri).origin) {
-      return redirect("/onboarding/card?bunq=unavailable", { headers });
+      return redirect(`${returnTo}?bunq=unavailable`, { headers });
     }
-    const authorization = await beginBunqAuthorization(auth.user.id);
+    const authorization = await beginBunqAuthorization(auth.user.id, returnTo);
     headers.append("Set-Cookie", authorization.cookie);
     return redirectDocument(authorization.url, { status: 303, headers });
   } catch {
-    return redirect("/onboarding/card?bunq=unavailable", { headers });
+    return redirect(`${returnTo}?bunq=unavailable`, { headers });
   }
 }

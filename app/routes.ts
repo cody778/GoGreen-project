@@ -16,6 +16,7 @@ export default [
   route("quests", "routes/quests.tsx"),
   route("profile", "routes/profile.tsx"),
   route("profile/edit", "routes/profile-edit.tsx"),
+  route("profile/bunq", "routes/profile-bunq.tsx"),
   route("profile/habits", "routes/onboarding-habits.tsx", { id: "profile-habits" }),
   route("profile/accessibility", "routes/onboarding-accessibility.tsx", { id: "profile-accessibility" }),
 ] satisfies RouteConfig;
