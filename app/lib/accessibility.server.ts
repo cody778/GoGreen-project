@@ -1,5 +1,5 @@
 import { createCookie } from "react-router";
-import { accessibilityOptions } from "./accessibility";
+import { accessibilityOptions, colorVisionOptions } from "./accessibility";
 
 const accessibilityCookie = createCookie("accessibility", {
   path: "/",
@@ -9,9 +9,11 @@ const accessibilityCookie = createCookie("accessibility", {
 });
 
 function toOptionNames(selected: unknown) {
-  return Array.isArray(selected)
-    ? accessibilityOptions.map((option) => option.name).filter((name) => selected.includes(name))
-    : [];
+  if (!Array.isArray(selected)) return [];
+
+  const options = accessibilityOptions.map((option) => option.name).filter((name) => selected.includes(name));
+  const colors = colorVisionOptions.find((option) => option.name && selected.includes(option.name));
+  return colors ? [...options, colors.name] : options;
 }
 
 export async function readAccessibility(request: Request) {
