@@ -1,64 +1,50 @@
-import { useState } from "react";
-import { data, Form, Link, redirect } from "react-router";
+import { data, Form, Link, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/onboarding-card";
 import { BackButton } from "../components/back-button";
 import { CreditCard } from "../components/credit-card";
-import { Field } from "../components/field";
 import { StepProgress } from "../components/step-progress";
+import { readBunqConnection } from "../lib/bunq-oauth.server";
+import { createSupabaseClient } from "../lib/supabase.server";
 
-const requiredErrors = {
-  name: "Enter your full name.",
-  birthDate: "Enter your date of birth.",
-  address: "Enter your address.",
-  postalCode: "Enter your postal code.",
-  city: "Enter your city.",
-  country: "Enter your country.",
+const messages: Record<string, string> = {
+  cancelled: "You cancelled the bunq connection. You can try again whenever you're ready.",
+  expired: "This connection link has expired or is invalid. Please try again.",
+  failed: "We couldn't connect to bunq. Please try again.",
+  unavailable: "The bunq connection is unavailable. Please try again later.",
 };
 
-type FieldName = keyof typeof requiredErrors;
+export async function loader({ request }: Route.LoaderArgs) {
+  const { supabase, headers } = createSupabaseClient(request);
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return redirect("/login", { headers });
 
-function validate(formData: FormData) {
-  const errors: Partial<Record<FieldName, string>> = {};
-
-  for (const name of Object.keys(requiredErrors) as FieldName[]) {
-    if (!String(formData.get(name) ?? "").trim()) {
-      errors[name] = requiredErrors[name];
-    }
+  const message = messages[new URL(request.url).searchParams.get("bunq") ?? ""];
+  try {
+    const connection = await readBunqConnection(auth.user.id);
+    return data({
+      connected: !!connection?.userId && !!connection.accessToken,
+      error: typeof message === "string" ? message : null,
+    }, { headers });
+  } catch {
+    return data({ connected: false, error: "We couldn't load your bunq connection. Please try again." }, { headers });
   }
-
-  const adultSince = new Date();
-  adultSince.setFullYear(adultSince.getFullYear() - 18);
-  const birthDate = String(formData.get("birthDate") ?? "");
-
-  if (birthDate && (birthDate < "1900-01-01" || Number.isNaN(Date.parse(birthDate)))) {
-    errors.birthDate = "Enter a valid date of birth.";
-  } else if (birthDate > adultSince.toISOString().slice(0, 10)) {
-    errors.birthDate = "You must be at least 18 to get a card.";
-  }
-
-  return errors;
 }
 
-export async function action({ request }: Route.ActionArgs) {
-  const errors = validate(await request.formData());
-
-  if (Object.keys(errors).length > 0) {
-    return data({ errors }, { status: 400 });
-  }
-
-  return redirect("/onboarding/privacy");
+export function headers({ loaderHeaders }: Route.HeadersArgs) {
+  return loaderHeaders;
 }
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Create your card · Resetly" },
-    { name: "description", content: "Create your Resetly card." },
+    { title: "Connect your card · GoGreen" },
+    { name: "description", content: "Connect your existing bunq account to GoGreen." },
   ];
 }
 
-export default function OnboardingCard({ actionData }: Route.ComponentProps) {
-  const [name, setName] = useState("");
-  const [color, setColor] = useState<(typeof colors)[number]>("violet");
+export default function OnboardingCard({ loaderData }: Route.ComponentProps) {
+  const navigation = useNavigation();
+  const submitting = navigation.state !== "idle";
+  const { connected, error } = loaderData;
 
   return (
     <main className="page onboarding onboarding-card">
@@ -66,88 +52,30 @@ export default function OnboardingCard({ actionData }: Route.ComponentProps) {
       <StepProgress step={2} />
 
       <header className="onboarding-header">
-        <h1 className="screen-title">Create your card</h1>
+        <h1 className="screen-title">Connect your card</h1>
         <p className="screen-intro">
-          Pay with it and see what your habits really cost. You can skip this step for now.
+          Connect your bunq account to use an existing card. You can skip this step for now.
         </p>
       </header>
 
-      <CreditCard holder={name.trim() || "Your name"} lastFour="••••" expiry="MM/YY" color={color} />
+      <CreditCard holder="Your bunq card" lastFour="••••" expiry="MM/YY" />
 
-      <div className="field" role="radiogroup" aria-labelledby="card-color-label">
-        <span id="card-color-label">Card color</span>
-        <div className="card-colors">
-          {colors.map((option) => (
-            <input
-              key={option}
-              type="radio"
-              name="card-color"
-              className={`card-${option}`}
-              aria-label={option}
-              checked={color === option}
-              onChange={() => setColor(option)}
-            />
-          ))}
-        </div>
+      {connected ? (
+        <p className="card-notice" role="status">Your bunq account is connected.</p>
+      ) : (
+        <p className="screen-intro">You'll be taken to bunq to approve the connection.</p>
+      )}
+      {error && <p className="field-error" role="alert">{error}</p>}
+
+      <div className="onboarding-actions">
+        {connected && <Link to="/onboarding/privacy" className="button">Continue</Link>}
+        <Form method="post" action="/bunq/connect" className="signup-form">
+          <button type="submit" className={`button${connected ? " button-ghost" : ""}`} disabled={submitting}>
+            {submitting ? "Connecting…" : connected ? "Reconnect with bunq" : "Connect with bunq"}
+          </button>
+        </Form>
+        {!connected && <Link to="/onboarding/privacy" className="button button-ghost">Skip for now</Link>}
       </div>
-
-      <Form method="post" className="signup-form" noValidate>
-        <div className="card-form">
-          <Field
-            label="Full name"
-            name="name"
-            placeholder="First and last name"
-            autoComplete="name"
-            maxLength={32}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            error={actionData?.errors.name}
-          />
-          {fields.map((field) => (
-            <Field key={field.name} {...field} error={actionData?.errors[field.name]} />
-          ))}
-        </div>
-
-        <div className="onboarding-actions">
-          <button type="submit" className="button">Create card</button>
-          <Link to="/onboarding/privacy" className="button button-ghost">Skip for now</Link>
-        </div>
-      </Form>
     </main>
   );
 }
-
-const fields = [
-  {
-    name: "birthDate",
-    label: "Date of birth",
-    type: "date",
-    autoComplete: "bday",
-  },
-  {
-    name: "address",
-    label: "Address",
-    placeholder: "Street and number",
-    autoComplete: "street-address",
-  },
-  {
-    name: "postalCode",
-    label: "Postal code",
-    placeholder: "Postal code",
-    autoComplete: "postal-code",
-  },
-  {
-    name: "city",
-    label: "City",
-    placeholder: "City",
-    autoComplete: "address-level2",
-  },
-  {
-    name: "country",
-    label: "Country",
-    placeholder: "Country",
-    autoComplete: "country-name",
-  },
-] as const;
-
-const colors = ["violet", "ocean", "berry"] as const;

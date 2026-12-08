@@ -1,8 +1,11 @@
-import { data } from "react-router";
+import { useState } from "react";
+import { data, Link } from "react-router";
 import type { Route } from "./+types/home";
 import { CreditCard } from "../components/credit-card";
 import { TabBar } from "../components/tab-bar";
 import { createSupabaseClient } from "../lib/supabase.server";
+import { readBunqConnection } from "../lib/bunq-oauth.server";
+import { listBunqCards } from "../lib/bunq.server";
 
 type CardStats = {
   points: number;
@@ -18,32 +21,42 @@ const previewStats: CardStats = {
   milestone_days: 14,
 };
 
+async function loadCards(userId?: string) {
+  if (!userId) return { cards: [], cardMessage: "Log in and connect your bunq account to see your card." };
+  try {
+    const connection = await readBunqConnection(userId);
+    if (!connection) return { cards: [], cardMessage: "Connect your bunq account to see your card." };
+    const cards = await listBunqCards(connection);
+    return { cards, cardMessage: cards.length ? null : "No available cards were found in your bunq account." };
+  } catch {
+    return { cards: [], cardMessage: "We couldn’t load your bunq card. Please try again or reconnect." };
+  }
+}
+
 export async function loader({ request }: Route.LoaderArgs) {
   const { supabase, headers } = createSupabaseClient(request);
   const { data: auth, error: authError } = await supabase.auth.getUser();
 
   if (authError && authError.name !== "AuthSessionMissingError") {
-    return data({ stats: null, activityUnavailable: true }, { headers });
+    return data({ stats: null, activityUnavailable: true, cards: [], cardMessage: "Please log in again to load your card." }, { headers });
   }
 
-  // The signed-out card remains a preview until sign-in is connected.
   const query = supabase
     .from("card_stats")
     .select("points, points_trend, streak_days, milestone_days");
-  const { data: stats, error } = await (auth.user
-    ? query.eq("user_id", auth.user.id)
-    : query.eq("id", "demo")
-  ).maybeSingle<CardStats>();
+  const [{ data: stats, error }, cardData] = await Promise.all([
+    (auth.user ? query.eq("user_id", auth.user.id) : query.eq("id", "demo")).maybeSingle<CardStats>(),
+    loadCards(auth.user?.id),
+  ]);
+  return data({
+    stats: !error && stats ? stats : auth.user ? null : previewStats,
+    activityUnavailable: !!auth.user && (!!error || !stats),
+    ...cardData,
+  }, { headers });
+}
 
-  if (error || !stats) {
-    // Never substitute sample points for a signed-in user's balance.
-    return data(
-      { stats: auth.user ? null : previewStats, activityUnavailable: !!auth.user },
-      { headers },
-    );
-  }
-
-  return data({ stats, activityUnavailable: false }, { headers });
+export function headers({ loaderHeaders }: Route.HeadersArgs) {
+  return loaderHeaders;
 }
 
 const transactions = [
@@ -60,7 +73,9 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { stats, activityUnavailable } = loaderData;
+  const { stats, activityUnavailable, cards, cardMessage } = loaderData;
+  const [selectedCardId, setSelectedCardId] = useState<number>();
+  const card = cards.find((card) => card.id === selectedCardId) ?? cards[0];
   const streakDays = stats?.streak_days;
   const daysToNext = stats
     ? Math.max(stats.milestone_days - stats.streak_days, 0)
@@ -147,7 +162,29 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         ))}
       </ol>
 
-      <CreditCard holder="Alex Morgan" lastFour="4242" expiry="08/29" />
+      {cards.length > 1 && (
+        <label className="card-picker">
+          Your bunq card
+          <select value={card.id} onChange={(event) => setSelectedCardId(Number(event.target.value))}>
+            {cards.map((card) => (
+              <option key={card.id} value={card.id}>
+                {card.holder} · {card.lastFour || "••••"}{card.active ? "" : " · Inactive"}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <CreditCard
+        holder={card?.holder ?? "Your bunq card"}
+        lastFour={card?.lastFour ?? ""}
+        expiry={card?.expiry ?? ""}
+        label={card && !card.active ? "bunq · Inactive card" : "bunq"}
+      />
+      {cardMessage && (
+        <p className="card-notice" role="status">
+          {cardMessage} <Link to="/onboarding/card">Connect with bunq</Link>
+        </p>
+      )}
 
       <div className="tiles">
         <section className="tile">

@@ -349,6 +349,23 @@ button:focus-visible {
   background: var(--bg-elevated);
 }
 
+.card-picker {
+  display: grid;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.card-picker select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
 .credit-card {
   position: relative;
   display: flex;

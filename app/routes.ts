@@ -7,6 +7,8 @@ export default [
   route("signup", "routes/signup.tsx"),
   route("onboarding/habits", "routes/onboarding-habits.tsx"),
   route("onboarding/card", "routes/onboarding-card.tsx"),
+  route("bunq/connect", "routes/bunq-connect.ts"),
+  route("bunq/callback", "routes/bunq-callback.ts"),
   route("onboarding/privacy", "routes/onboarding-privacy.tsx"),
   route("onboarding/accessibility", "routes/onboarding-accessibility.tsx"),
   route("leaderboard", "routes/leaderboard.tsx"),
