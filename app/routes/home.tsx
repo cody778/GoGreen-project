@@ -152,9 +152,9 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
               </span>
             )}
           </p>
-          <button type="button" className="icon-button" aria-label="Notifications">
+          <Link to="/notifications" className="icon-button" aria-label="Notifications">
             <img src="/home/bell.svg" alt="" width="20" height="20" />
-          </button>
+          </Link>
         </div>
       </header>
 

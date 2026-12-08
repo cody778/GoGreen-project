@@ -210,11 +210,11 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
           <span className="profile-note">12</span>
           <img src="/profile/chevron-right.svg" alt="" width="20" height="20" />
         </button>
-        <label>
+        <Link to="/notifications">
           <img src="/home/bell.svg" alt="" width="20" height="20" />
           <span>Notifications</span>
-          <input type="checkbox" role="switch" className="toggle" defaultChecked />
-        </label>
+          <img src="/profile/chevron-right.svg" alt="" width="20" height="20" />
+        </Link>
         <Link to="/profile/accessibility">
           <img src="/profile/accessibility.svg" alt="" width="20" height="20" />
           <span>Accessibility</span>
