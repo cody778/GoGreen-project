@@ -6,7 +6,7 @@ import { TabBar } from "../components/tab-bar";
 import { createSupabaseClient } from "../lib/supabase.server";
 import { cardStatsColumns, checkInWeek, levelProgress, liveStreak, newUserStats, type CardStats } from "../lib/streak";
 import { readBunqConnection } from "../lib/bunq-oauth.server";
-import { listBunqCards } from "../lib/bunq.server";
+import { listBunqCards, listBunqTransactions } from "../lib/bunq.server";
 
 const previewStats: CardStats = {
   points: 250,
@@ -29,20 +29,38 @@ async function loadCards(userId?: string) {
   }
 }
 
+async function loadTransactions(userId?: string) {
+  if (!userId) return { transactions: [], transactionMessage: "Log in and connect your bunq account to see your transactions." };
+  try {
+    const connection = await readBunqConnection(userId);
+    if (!connection) return { transactions: [], transactionMessage: "Connect your bunq account to see your transactions." };
+    const transactions = await listBunqTransactions(connection);
+    return { transactions, transactionMessage: transactions.length ? null : "No transactions found in your active bunq accounts." };
+  } catch {
+    return { transactions: [], transactionMessage: "We couldn’t load your bunq transactions. Please try again or reconnect." };
+  }
+}
+
 export async function loader({ request }: Route.LoaderArgs) {
   const { supabase, headers } = createSupabaseClient(request);
   const { data: auth, error: authError } = await supabase.auth.getUser();
 
   if (authError && authError.name !== "AuthSessionMissingError") {
-    return data({ username: "Username", stats: null, activityUnavailable: true, checkedInToday: false, week: checkInWeek(null), cards: [], cardMessage: "Please log in again to load your card." }, { headers });
+    return data({
+      username: "Username", stats: null, activityUnavailable: true,
+      checkedInToday: false, week: checkInWeek(null),
+      cards: [], cardMessage: "Please log in again to load your card.",
+      transactions: [], transactionMessage: "Please log in again to load your transactions.",
+    }, { headers });
   }
 
   const query = supabase
     .from("card_stats")
     .select(cardStatsColumns);
-  const [{ data: row, error }, cardData, { data: profile }] = await Promise.all([
+  const [{ data: row, error }, cardData, transactionData, { data: profile }] = await Promise.all([
     (auth.user ? query.eq("user_id", auth.user.id) : query.eq("id", "demo")).maybeSingle<CardStats>(),
     loadCards(auth.user?.id),
+    loadTransactions(auth.user?.id),
     auth.user
       ? supabase.from("profiles").select("username").eq("id", auth.user.id).maybeSingle<{ username: string }>()
       : { data: null },
@@ -58,6 +76,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       checkedInToday: false,
       week: checkInWeek(stats),
       ...cardData,
+      ...transactionData,
     }, { headers });
   }
 
@@ -68,6 +87,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     activityUnavailable: false,
     week: checkInWeek(streak.stats),
     ...cardData,
+    ...transactionData,
   }, { headers });
 }
 
@@ -92,12 +112,6 @@ export function headers({ loaderHeaders }: Route.HeadersArgs) {
   return loaderHeaders;
 }
 
-const transactions = [
-  { id: 1, date: "1 Dec", description: "Coffee", amount: "−45.00" },
-  { id: 2, date: "30 Nov", description: "Groceries", amount: "−238.50" },
-  { id: 3, date: "29 Nov", description: "Metro", amount: "−24.00" },
-];
-
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "My card · GoGreen" },
@@ -106,7 +120,7 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home({ loaderData, actionData }: Route.ComponentProps) {
-  const { username, stats, activityUnavailable, checkedInToday, week, cards, cardMessage } = loaderData;
+  const { username, stats, activityUnavailable, checkedInToday, week, cards, cardMessage, transactions, transactionMessage } = loaderData;
   const submitting = useNavigation().formMethod === "POST";
   const [selectedCardId, setSelectedCardId] = useState<number>();
   const card = cards.find((card) => card.id === selectedCardId) ?? cards[0];
@@ -243,7 +257,7 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
       </div>
 
       <table className="transactions">
-        <caption>Recent transactions</caption>
+        <caption>Recent bunq transactions</caption>
         <thead>
           <tr>
             <th scope="col">Date</th>
@@ -252,10 +266,17 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
           </tr>
         </thead>
         <tbody>
+          {transactionMessage && (
+            <tr>
+              <td colSpan={3} role="status" style={{ whiteSpace: "normal", textAlign: "left" }}>
+                {transactionMessage}
+              </td>
+            </tr>
+          )}
           {transactions.map((transaction) => (
             <tr key={transaction.id}>
               <td>{transaction.date}</td>
-              <td>{transaction.description}</td>
+              <td style={{ overflowWrap: "anywhere" }}>{transaction.description}</td>
               <td>{transaction.amount}</td>
             </tr>
           ))}
