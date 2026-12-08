@@ -3,6 +3,7 @@ import { data, Form, Link, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/profile";
 import { TabBar } from "../components/tab-bar";
 import { habits } from "../lib/habits";
+import { cardStatsColumns, levelProgress, levelStages, liveStreak, newUserStats, type CardStats } from "../lib/streak";
 import { createSupabaseClient } from "../lib/supabase.server";
 
 type ProfileRow = {
@@ -30,8 +31,15 @@ export async function loader({ request }: Route.LoaderArgs) {
     .eq("user_id", auth.user.id)
     .maybeSingle<{ habits: string[] }>();
 
+  const { data: row, error: statsError } = await supabase
+    .from("card_stats")
+    .select(cardStatsColumns)
+    .eq("user_id", auth.user.id)
+    .maybeSingle<CardStats>();
+
   return data(
     {
+      stats: statsError ? null : liveStreak(row ?? newUserStats).stats,
       selectedHabits: saved?.habits ?? [],
       username: profile?.username ?? "Username",
       joined: profile?.created_at ?? auth.user.created_at,
@@ -75,7 +83,15 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Profile({ loaderData, actionData }: Route.ComponentProps) {
-  const { username, joined, selectedHabits } = loaderData;
+  const { username, joined, selectedHabits, stats } = loaderData;
+  const streakDays = stats?.streak_days ?? null;
+  const statTiles = [
+    { label: "Day streak", value: stats?.streak_days, color: "var(--primary-300)" },
+    { label: "Best streak", value: stats?.best_streak, color: "var(--accent-amber)" },
+    { label: "Points", value: stats?.points, color: "var(--accent-sky)" },
+  ];
+  const progress = levelProgress(streakDays ?? 0);
+  const level = progress.level;
   const navigation = useNavigation();
   const submitting = navigation.formMethod === "POST";
   const deleteDialog = useRef<HTMLDialogElement>(null);
@@ -104,9 +120,11 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
       </div>
 
       <ul className="profile-stats" aria-label="Your stats">
-        {stats.map((stat) => (
+        {statTiles.map((stat) => (
           <li key={stat.label}>
-            <span className="user-name" style={{ color: stat.color }}>{stat.value}</span>
+            <span className="user-name" style={{ color: stat.color }}>
+              {stat.value?.toLocaleString("en-GB") ?? "—"}
+            </span>
             <span className="profile-note">{stat.label}</span>
           </li>
         ))}
@@ -114,25 +132,29 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
 
       <div className="profile-heading">
         <h2>Your streak evolution</h2>
-        <p className="profile-note">Level {level} of {stages.length}</p>
+        <p className="profile-note">Level {level} of {levelStages.length}</p>
       </div>
       <section className="evolution" aria-label="Your streak evolution">
         <ol className="stages">
-          {stages.map((stage, index) => (
+          {levelStages.map((stage, index) => (
             <li
               key={stage}
               className={index + 1 > level ? "stage-locked" : undefined}
               aria-current={index + 1 === level ? "step" : undefined}
             >
               <img src={`/profile/symbol-${index + 1}.svg`} alt="" width="56" height="56" />
-              {stage}
+              Day {stage}
             </li>
           ))}
         </ol>
-        <div className="level-progress">
-          <div className="level-track" />
-          <p className="profile-note">8 days to level 4</p>
-        </div>
+        {streakDays === null ? (
+          <p className="profile-note">Your streak couldn’t be loaded.</p>
+        ) : (
+          <div className="level-progress">
+            <progress value={progress.value} max={progress.max} aria-label="Progress to the next level" />
+            <p className="profile-note">{progress.label}</p>
+          </div>
+        )}
       </section>
 
       <div className="profile-heading">
@@ -241,12 +263,3 @@ function formatMonth(date: string) {
   });
 }
 
-const stats = [
-  { label: "Day streak", value: "42", color: "var(--primary-300)" },
-  { label: "Best streak", value: "58", color: "var(--accent-amber)" },
-  { label: "Points", value: "1,250", color: "var(--accent-sky)" },
-];
-
-const level = 3;
-
-const stages = ["Day 1", "Day 7", "Day 30", "Day 50", "Day 100"];

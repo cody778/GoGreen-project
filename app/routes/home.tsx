@@ -1,24 +1,20 @@
 import { useState } from "react";
-import { data, Link } from "react-router";
+import { data, Form, Link, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/home";
 import { CreditCard } from "../components/credit-card";
 import { TabBar } from "../components/tab-bar";
 import { createSupabaseClient } from "../lib/supabase.server";
+import { cardStatsColumns, checkInWeek, levelProgress, liveStreak, newUserStats, type CardStats } from "../lib/streak";
 import { readBunqConnection } from "../lib/bunq-oauth.server";
 import { listBunqCards } from "../lib/bunq.server";
-
-type CardStats = {
-  points: number;
-  points_trend: "up" | "down" | "steady";
-  streak_days: number;
-  milestone_days: number;
-};
 
 const previewStats: CardStats = {
   points: 250,
   points_trend: "up",
   streak_days: 7,
   milestone_days: 14,
+  last_check_in: null,
+  best_streak: 7,
 };
 
 async function loadCards(userId?: string) {
@@ -38,21 +34,58 @@ export async function loader({ request }: Route.LoaderArgs) {
   const { data: auth, error: authError } = await supabase.auth.getUser();
 
   if (authError && authError.name !== "AuthSessionMissingError") {
-    return data({ stats: null, activityUnavailable: true, cards: [], cardMessage: "Please log in again to load your card." }, { headers });
+    return data({ username: "Username", stats: null, activityUnavailable: true, checkedInToday: false, week: checkInWeek(null), cards: [], cardMessage: "Please log in again to load your card." }, { headers });
   }
 
   const query = supabase
     .from("card_stats")
-    .select("points, points_trend, streak_days, milestone_days");
-  const [{ data: stats, error }, cardData] = await Promise.all([
+    .select(cardStatsColumns);
+  const [{ data: row, error }, cardData, { data: profile }] = await Promise.all([
     (auth.user ? query.eq("user_id", auth.user.id) : query.eq("id", "demo")).maybeSingle<CardStats>(),
     loadCards(auth.user?.id),
+    auth.user
+      ? supabase.from("profiles").select("username").eq("id", auth.user.id).maybeSingle<{ username: string }>()
+      : { data: null },
   ]);
+  const username = profile?.username ?? auth.user?.user_metadata.username ?? "Username";
+
+  if (error) {
+    const stats = auth.user ? null : previewStats;
+    return data({
+      username,
+      stats,
+      activityUnavailable: !!auth.user,
+      checkedInToday: false,
+      week: checkInWeek(stats),
+      ...cardData,
+    }, { headers });
+  }
+
+  const streak = liveStreak(row ?? (auth.user ? newUserStats : previewStats));
   return data({
-    stats: !error && stats ? stats : auth.user ? null : previewStats,
-    activityUnavailable: !!auth.user && (!!error || !stats),
+    username,
+    ...streak,
+    activityUnavailable: false,
+    week: checkInWeek(streak.stats),
     ...cardData,
   }, { headers });
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const { supabase, headers } = createSupabaseClient(request);
+  const { data: auth } = await supabase.auth.getUser();
+
+  if (!auth.user) {
+    throw redirect("/login", { headers });
+  }
+
+  const { error } = await supabase.rpc("check_in");
+
+  if (error) {
+    return data({ error: "We couldn’t check you in. Please try again." }, { status: 500, headers });
+  }
+
+  return data({ error: null }, { headers });
 }
 
 export function headers({ loaderHeaders }: Route.HeadersArgs) {
@@ -72,14 +105,13 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export default function Home({ loaderData }: Route.ComponentProps) {
-  const { stats, activityUnavailable, cards, cardMessage } = loaderData;
+export default function Home({ loaderData, actionData }: Route.ComponentProps) {
+  const { username, stats, activityUnavailable, checkedInToday, week, cards, cardMessage } = loaderData;
+  const submitting = useNavigation().formMethod === "POST";
   const [selectedCardId, setSelectedCardId] = useState<number>();
   const card = cards.find((card) => card.id === selectedCardId) ?? cards[0];
   const streakDays = stats?.streak_days;
-  const daysToNext = stats
-    ? Math.max(stats.milestone_days - stats.streak_days, 0)
-    : undefined;
+  const progress = stats ? levelProgress(stats.streak_days) : undefined;
 
   return (
     <main className="page">
@@ -87,7 +119,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <header className="top-bar">
         <div>
           <p className="greeting">Good evening,</p>
-          <h1 className="user-name">Username</h1>
+          <h1 className="user-name">{username}</h1>
         </div>
         <div className="top-actions">
           <p className="points-pill">
@@ -126,15 +158,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <span className="streak-unit">day streak</span>
         </h2>
         <div className="streak-labels">
-          <span className="level">Level 3</span>
-          {daysToNext !== undefined && <span>{daysToNext} days to level 4</span>}
+          {progress && <span className="level">Level {progress.level}</span>}
+          {progress && <span>{progress.label}</span>}
         </div>
-        {stats && (
+        {progress && (
           <progress
-            value={Math.min(stats.streak_days, stats.milestone_days)}
-            max={stats.milestone_days}
+            value={progress.value}
+            max={progress.max}
             aria-labelledby="streak-title"
-            aria-valuetext={`${stats.streak_days} of ${stats.milestone_days} days`}
+            aria-valuetext={progress.label}
           />
         )}
       </section>
@@ -145,17 +177,23 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </p>
       )}
 
-      <button type="button" className="check-in">
-        <img src="/home/check-large.svg" alt="" width="20" height="20" /> Check in for today
-      </button>
+      <Form method="post">
+        <button type="submit" className="check-in" disabled={checkedInToday || submitting}>
+          <img src="/home/check-large.svg" alt="" width="20" height="20" />{" "}
+          {checkedInToday ? "Checked in for today" : submitting ? "Checking in…" : "Check in for today"}
+        </button>
+      </Form>
+      {actionData?.error && (
+        <p className="field-error" role="alert">{actionData.error}</p>
+      )}
 
       <ol className="week" aria-label="This week">
         {week.map((day) => (
           <li key={day.name} aria-label={`${day.name}: ${day.state}`}>
-            <span className={day.state === "today" ? "week-label-today" : undefined}>
+            <span className={day.isToday ? "week-label-today" : undefined}>
               {day.name[0]}
             </span>
-            <span className={`week-dot week-${day.state}`}>
+            <span className={`week-dot week-${day.state === "missed" ? "upcoming" : day.state}`}>
               {day.state === "done" && <img src="/home/check.svg" alt="" width="16" height="16" />}
             </span>
           </li>
@@ -228,13 +266,3 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     </main>
   );
 }
-
-const week = [
-  { name: "Monday", state: "done" },
-  { name: "Tuesday", state: "done" },
-  { name: "Wednesday", state: "done" },
-  { name: "Thursday", state: "done" },
-  { name: "Friday", state: "today" },
-  { name: "Saturday", state: "upcoming" },
-  { name: "Sunday", state: "upcoming" },
-] as const;
