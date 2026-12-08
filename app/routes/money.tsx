@@ -1,5 +1,6 @@
 import type { Route } from "./+types/money";
 import { BackButton } from "../components/back-button";
+import { CreditCard } from "../components/credit-card";
 
 type Spending = {
   habit: string;
@@ -18,9 +19,9 @@ type Purchase = {
 };
 
 const spending: Spending[] = [
-  { habit: "Smoking", icon: "cigarette", amount: "€18.90", note: "2 purchases", share: 40 },
-  { habit: "Late-night snacks", icon: "candy", amount: "€28.70", note: "5 purchases", share: 60 },
-  { habit: "Alcohol", icon: "wine", amount: "€0", note: "Clean all month", share: 0 },
+  { habit: "Smoking", icon: "cigarette", amount: "€18.90", note: "2 purchases", share: 27 },
+  { habit: "Late-night snacks", icon: "candy", amount: "€28.70", note: "5 purchases", share: 40 },
+  { habit: "Alcohol", icon: "wine", amount: "€23.40", note: "1 purchase", share: 33 },
 ];
 
 const purchases: Purchase[] = [
@@ -46,19 +47,11 @@ export default function Money() {
         <h1 className="user-name">Money</h1>
       </header>
 
-      <section className="balance" aria-label="Saved since your streak started">
-        <div className="balance-text">
-          <span className="balance-label">Saved since your streak started</span>
-          <strong className="balance-number">€126</strong>
-          <span className="balance-note">
-            You used to spend about €3 a day on your habits. That's a new pair of sneakers.
-          </span>
-        </div>
-      </section>
+      <CreditCard holder="Your bunq card" lastFour="" expiry="" label="bunq" saved="€126" />
 
       <div className="section-head">
         <h2 className="section-title">Spent this month</h2>
-        <strong className="section-title spending-total">€47.60</strong>
+        <strong className="section-title spending-total">€71.00</strong>
       </div>
       <ul className="spending">
         {spending.map((item) => (

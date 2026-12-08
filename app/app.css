@@ -415,6 +415,27 @@ button:focus-visible {
   white-space: nowrap;
 }
 
+.card-saved {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.5px;
+}
+
+.card-saved .card-label {
+  margin-right: -1px;
+  color: #fff;
+  font-family: var(--font-sans);
+}
+
 .card-number {
   font-family: var(--font-display);
   font-size: 22px;
@@ -1414,16 +1435,6 @@ button:focus-visible {
 
 .money .user-name {
   margin-top: 0;
-}
-
-.money .balance {
-  padding: 13px 20px;
-  border: 0;
-}
-
-.money .balance-text {
-  gap: 4px;
-  white-space: normal;
 }
 
 .spending-total {
