@@ -168,6 +168,11 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
           <span>Notifications</span>
           <input type="checkbox" role="switch" className="toggle" defaultChecked />
         </label>
+        <Link to="/profile/accessibility">
+          <img src="/profile/accessibility.svg" alt="" width="20" height="20" />
+          <span>Accessibility</span>
+          <img src="/profile/chevron-right.svg" alt="" width="20" height="20" />
+        </Link>
         <button type="button">
           <img src="/profile/shield.svg" alt="" width="20" height="20" />
           <span>Privacy policy</span>

@@ -5,9 +5,11 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useRouteLoaderData,
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import { readAccessibility } from "./lib/accessibility.server";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
@@ -23,9 +25,15 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
+export async function loader({ request }: Route.LoaderArgs) {
+  return { accessibility: await readAccessibility(request) };
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
+  const accessibility = useRouteLoaderData<typeof loader>("root")?.accessibility;
+
   return (
-    <html lang="en">
+    <html lang="en" className={accessibility?.join(" ")}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

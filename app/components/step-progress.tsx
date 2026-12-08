@@ -2,7 +2,7 @@ type StepProgressProps = {
   step: number;
 };
 
-const steps = [1, 2, 3];
+const steps = [1, 2, 3, 4];
 
 export function StepProgress({ step }: StepProgressProps) {
   return (

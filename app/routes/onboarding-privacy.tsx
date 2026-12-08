@@ -55,7 +55,12 @@ export default function OnboardingPrivacy() {
           />
           I have read and agree to the Privacy Policy.
         </label>
-        <button type="button" className="button" disabled={!agreed} onClick={() => navigate("/home")}>
+        <button
+          type="button"
+          className="button"
+          disabled={!agreed}
+          onClick={() => navigate("/onboarding/accessibility")}
+        >
           Agree and continue
         </button>
       </div>
