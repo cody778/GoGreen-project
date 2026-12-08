@@ -441,7 +441,7 @@ button:focus-visible {
 
 .tile {
   display: flex;
-  flex: 1;
+  flex: 1 1 40px;
   flex-direction: column;
   justify-content: center;
   gap: 6px;
@@ -451,6 +451,41 @@ button:focus-visible {
   border: 1px solid var(--border-subtle);
   border-radius: 20px;
   background: var(--bg-surface);
+}
+
+.tile-button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  column-gap: 4px;
+  min-width: max-content;
+  padding-right: 10px;
+  text-align: left;
+}
+
+@media (max-width: 380px) {
+  .tile {
+    padding-inline: 10px;
+  }
+}
+
+.tile-button:active {
+  background: var(--bg-elevated);
+}
+
+.tile-arrow {
+  display: grid;
+  grid-area: 1 / 2 / 3;
+  place-items: center;
+  align-self: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary-500);
+}
+
+.tile-arrow img {
+  filter: brightness(0) invert(1);
 }
 
 .tile-value {
@@ -1337,7 +1372,7 @@ button:focus-visible {
   white-space: nowrap;
 }
 
-.quest progress {
+:is(.quest, .spending) progress {
   display: block;
   appearance: none;
   width: 100%;
@@ -1348,18 +1383,143 @@ button:focus-visible {
   background: var(--bg-elevated);
 }
 
-.quest progress::-webkit-progress-bar {
+:is(.quest, .spending) progress::-webkit-progress-bar {
   background: var(--bg-elevated);
 }
 
-.quest progress::-webkit-progress-value {
+:is(.quest, .spending) progress::-webkit-progress-value {
   border-radius: 99px;
   background: var(--primary-500);
 }
 
-.quest progress::-moz-progress-bar {
+:is(.quest, .spending) progress::-moz-progress-bar {
   border-radius: 99px;
   background: var(--primary-500);
+}
+
+.money {
+  gap: 11px;
+  padding-bottom: 40px;
+}
+
+.money .ambient-glow {
+  top: 2px;
+}
+
+.money-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.money .user-name {
+  margin-top: 0;
+}
+
+.money .balance {
+  padding: 13px 20px;
+  border: 0;
+}
+
+.money .balance-text {
+  gap: 4px;
+  white-space: normal;
+}
+
+.spending-total {
+  color: var(--primary-300);
+}
+
+.spending {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: var(--bg-surface);
+}
+
+.spending li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.spending-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.spending-row > .quest-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.spending-amount,
+.purchase-amount {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.spending progress {
+  height: 6px;
+  border: 0;
+}
+
+.purchases {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.purchase {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--bg-surface);
+}
+
+.purchase-review {
+  border: 1px solid var(--primary-500);
+}
+
+.purchase-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+}
+
+.purchase-amount {
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.purchase-tag {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--primary-tint);
+  color: var(--primary-300);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.high-contrast :is(.spending, .purchase:not(.purchase-review), .spending progress) {
+  border: 1px solid var(--border-subtle);
+}
+
+.high-contrast .purchase-review {
+  border-width: 2px;
 }
 
 .card-violet {
@@ -1659,6 +1819,8 @@ button:focus-visible {
   .reward,
   .quest,
   .balance,
+  .spending,
+  .purchase,
   .privacy-summary
 ) img {
   filter: invert(1) hue-rotate(180deg);
@@ -1668,7 +1830,7 @@ button:focus-visible {
   filter: invert(1) hue-rotate(180deg);
 }
 
-.dark-mode :is(.check-in, .week-done, .quest-icon-done) img {
+.dark-mode :is(.check-in, .week-done, .quest-icon-done, .tile-arrow) img {
   filter: brightness(0);
 }
 
@@ -1725,6 +1887,19 @@ button:focus-visible {
 
 .large-text .reward-cost {
   margin-left: 62px;
+}
+
+.large-text .purchase {
+  flex-wrap: wrap;
+}
+
+.large-text .purchase .quest-text {
+  flex-basis: calc(100% - 52px);
+}
+
+.large-text .purchase-amount {
+  align-items: flex-start;
+  margin-left: 52px;
 }
 
 .large-text .week {

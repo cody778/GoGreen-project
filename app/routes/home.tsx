@@ -187,12 +187,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       )}
 
       <div className="tiles">
-        <section className="tile">
-          <p className="tile-value">
+        <Link to="/money" className="tile tile-button">
+          <span className="tile-value">
             <img src="/home/wallet.svg" alt="" width="20" height="20" /> €126
-          </p>
-          <p className="tile-note tile-note-money">→ Money</p>
-        </section>
+          </span>
+          <span className="tile-note tile-note-money">Manage finances</span>
+          <span className="tile-arrow">
+            <img src="/profile/chevron-right.svg" alt="" width="20" height="20" />
+          </span>
+        </Link>
         <section className="tile">
           <p className="tile-value">
             <img src="/home/hourglass.svg" alt="" width="20" height="20" /> 1h 52m
