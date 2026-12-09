@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { data, redirect } from "react-router";
+import { data, Link, redirect } from "react-router";
 import type { Route } from "./+types/leaderboard";
 import { TabBar } from "../components/tab-bar";
 import { levelFor } from "../lib/streak";
@@ -16,7 +16,6 @@ type Player = {
 
 const medals = ["gold", "silver", "bronze"];
 
-
 type LeaderboardRow = { rank: number; username: string; streak_days: number; is_me: boolean };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -27,8 +26,16 @@ export async function loader({ request }: Route.LoaderArgs) {
     throw redirect("/login", { headers });
   }
 
-  const { data: result, error } = await supabase.rpc("leaderboard");
+  const [{ data: result, error }, { data: people }] = await Promise.all([
+    supabase.rpc("leaderboard"),
+    supabase.rpc("friends_overview"),
+  ]);
   const rows = result as LeaderboardRow[] | null;
+  const friendNames = new Set(
+    ((people ?? []) as { username: string; relation: string }[])
+      .filter((person) => person.relation === "friend")
+      .map((person) => person.username),
+  );
 
   if (error || !rows) {
     return data({ friends: [] as Player[], global: [] as Player[], unavailable: true }, { headers });
@@ -47,7 +54,9 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   return data(
     {
-      friends: me ? [{ ...me, rank: 1 }] : [],
+      friends: players
+        .filter((player) => player.you || friendNames.has(player.handle))
+        .map((player, index) => ({ ...player, rank: index + 1 })),
       global: me && !top.includes(me) ? [...top, me] : top,
       unavailable: false,
     },
@@ -115,10 +124,10 @@ export default function Leaderboard({ loaderData }: Route.ComponentProps) {
         ))}
       </ol>
 
-      <button type="button" className="invite">
+      <Link to="/friends" className="invite">
         <img src="/home/plus.svg" alt="" width="18" height="18" />
         Invite friends to compete
-      </button>
+      </Link>
 
       <TabBar />
     </main>

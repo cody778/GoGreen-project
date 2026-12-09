@@ -85,6 +85,11 @@ export async function action({ request }: Route.ActionArgs) {
     return data({ errors: getSignUpErrors(error.code) }, { status: 400 });
   }
 
+  const inviter = new URL(request.url).searchParams.get("invite");
+  if (inviter) {
+    await supabase.rpc("accept_invite", { inviter });
+  }
+
   return redirect("/onboarding/habits", { headers });
 }
 

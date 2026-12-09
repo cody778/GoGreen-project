@@ -37,8 +37,12 @@ export async function loader({ request }: Route.LoaderArgs) {
     .eq("user_id", auth.user.id)
     .maybeSingle<CardStats>();
 
+  const { data: people } = await supabase.rpc("friends_overview");
+  const friendCount = ((people ?? []) as { relation: string }[]).filter((person) => person.relation === "friend").length;
+
   return data(
     {
+      friendCount,
       stats: statsError ? null : liveStreak(row ?? newUserStats).stats,
       selectedHabits: saved?.habits ?? [],
       username: profile?.username ?? "Username",
@@ -83,7 +87,7 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Profile({ loaderData, actionData }: Route.ComponentProps) {
-  const { username, joined, selectedHabits, stats } = loaderData;
+  const { username, joined, selectedHabits, stats, friendCount } = loaderData;
   const streakDays = stats?.streak_days ?? null;
   const statTiles = [
     { label: "Day streak", value: stats?.streak_days, color: "var(--primary-300)" },
@@ -179,12 +183,12 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
         <h2>Settings</h2>
       </div>
       <div className="settings">
-        <button type="button">
+        <Link to="/friends">
           <img src="/profile/users.svg" alt="" width="20" height="20" />
           <span>Friends</span>
-          <span className="profile-note">12</span>
+          <span className="profile-note">{friendCount}</span>
           <img src="/profile/chevron-right.svg" alt="" width="20" height="20" />
-        </button>
+        </Link>
         <label>
           <img src="/home/bell.svg" alt="" width="20" height="20" />
           <span>Notifications</span>

@@ -12,6 +12,7 @@ export default [
   route("onboarding/privacy", "routes/onboarding-privacy.tsx"),
   route("onboarding/accessibility", "routes/onboarding-accessibility.tsx"),
   route("leaderboard", "routes/leaderboard.tsx"),
+  route("friends", "routes/friends.tsx"),
   route("quests", "routes/quests.tsx"),
   route("profile", "routes/profile.tsx"),
   route("profile/edit", "routes/profile-edit.tsx"),
