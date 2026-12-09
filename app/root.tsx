@@ -9,6 +9,7 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import { ImageAssets } from "./components/image-assets";
 import { readAccessibility } from "./lib/accessibility.server";
 import "./app.css";
 
@@ -41,6 +42,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
+        <ImageAssets />
         {children}
         <ScrollRestoration />
         <Scripts />

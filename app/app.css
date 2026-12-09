@@ -1,5 +1,21 @@
 ﻿@import "tailwindcss";
 
+@font-face {
+  font-family: "OpenDyslexic";
+  src: url("/fonts/opendyslexic/OpenDyslexic-Regular.otf") format("opentype");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "OpenDyslexic";
+  src: url("/fonts/opendyslexic/OpenDyslexic-Bold.otf") format("opentype");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -78,6 +94,63 @@
   --primary-700: #3f31a8;
   --error: #ff97a6;
   --danger: #ff97a6;
+}
+
+.dyslexia-font {
+  --font-sans: "OpenDyslexic", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans);
+}
+
+.dyslexia-font :is(h1, h2, h3) {
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+:root.color-red-green {
+  --primary-500: #005a8d;
+  --primary-300: #005a8d;
+  --primary-700: #e3f2fb;
+  --primary-tint: #e3f2fb;
+  --accent-sky: #005a8d;
+  --accent-amber: #805000;
+  --amber-tint: #fff2dc;
+}
+
+:root.color-red-green.dark-mode {
+  --primary-500: #8ecfff;
+  --primary-300: #8ecfff;
+  --primary-700: #16344a;
+  --primary-tint: #16344a;
+  --accent-sky: #8ecfff;
+  --accent-amber: #ffca80;
+  --amber-tint: #3d301d;
+}
+
+:root.color-blue-yellow {
+  --primary-500: #005c50;
+  --primary-300: #005c50;
+  --primary-700: #def4ee;
+  --primary-tint: #def4ee;
+  --accent-sky: #005c50;
+  --accent-amber: #9b2451;
+  --amber-tint: #fde7ef;
+}
+
+:root.color-blue-yellow.dark-mode {
+  --primary-500: #86ded1;
+  --primary-300: #86ded1;
+  --primary-700: #123d36;
+  --primary-tint: #123d36;
+  --accent-sky: #86ded1;
+  --accent-amber: #ffadc9;
+  --amber-tint: #462436;
+}
+
+:root:is(.color-red-green, .color-blue-yellow) {
+  --error: var(--accent-amber);
+  --danger: var(--accent-amber);
+  --trend-up: var(--accent-sky);
+  --trend-down: var(--accent-amber);
 }
 
 html,
@@ -390,6 +463,27 @@ button:focus-visible {
   white-space: nowrap;
 }
 
+.card-saved {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.5px;
+}
+
+.card-saved .card-label {
+  margin-right: -1px;
+  color: #fff;
+  font-family: var(--font-sans);
+}
+
 .card-number {
   font-family: var(--font-display);
   font-size: 22px;
@@ -416,7 +510,7 @@ button:focus-visible {
 
 .tile {
   display: flex;
-  flex: 1;
+  flex: 1 1 40px;
   flex-direction: column;
   justify-content: center;
   gap: 6px;
@@ -426,6 +520,41 @@ button:focus-visible {
   border: 1px solid var(--border-subtle);
   border-radius: 20px;
   background: var(--bg-surface);
+}
+
+.tile-button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  column-gap: 4px;
+  min-width: max-content;
+  padding-right: 10px;
+  text-align: left;
+}
+
+@media (max-width: 380px) {
+  .tile {
+    padding-inline: 10px;
+  }
+}
+
+.tile-button:active {
+  background: var(--bg-elevated);
+}
+
+.tile-arrow {
+  display: grid;
+  grid-area: 1 / 2 / 3;
+  place-items: center;
+  align-self: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary-500);
+}
+
+.tile-arrow img {
+  filter: brightness(0) invert(1);
 }
 
 .tile-value {
@@ -1418,9 +1547,7 @@ button:focus-visible {
   white-space: nowrap;
 }
 
-.streak progress,
-.level-progress progress,
-.quest progress {
+:is(.streak, .level-progress, .quest, .spending) progress {
   display: block;
   appearance: none;
   width: 100%;
@@ -1431,24 +1558,133 @@ button:focus-visible {
   background: var(--bg-elevated);
 }
 
-.streak progress::-webkit-progress-bar,
-.level-progress progress::-webkit-progress-bar,
-.quest progress::-webkit-progress-bar {
+:is(.streak, .level-progress, .quest, .spending) progress::-webkit-progress-bar {
   background: var(--bg-elevated);
 }
 
-.streak progress::-webkit-progress-value,
-.level-progress progress::-webkit-progress-value,
-.quest progress::-webkit-progress-value {
+:is(.streak, .level-progress, .quest, .spending) progress::-webkit-progress-value {
   border-radius: 99px;
   background: var(--primary-500);
 }
 
-.streak progress::-moz-progress-bar,
-.level-progress progress::-moz-progress-bar,
-.quest progress::-moz-progress-bar {
+:is(.streak, .level-progress, .quest, .spending) progress::-moz-progress-bar {
   border-radius: 99px;
   background: var(--primary-500);
+}
+
+.money {
+  gap: 11px;
+  padding-bottom: 40px;
+}
+
+.money .ambient-glow {
+  top: 2px;
+}
+
+.money-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.money .user-name {
+  margin-top: 0;
+}
+
+.spending-total {
+  color: var(--primary-300);
+}
+
+.spending {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: var(--bg-surface);
+}
+
+.spending li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.spending-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.spending-row > .quest-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.spending-amount,
+.purchase-amount {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.spending progress {
+  height: 6px;
+  border: 0;
+}
+
+.purchases {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.purchase {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--bg-surface);
+}
+
+.purchase-review {
+  border: 1px solid var(--primary-500);
+}
+
+.purchase-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+}
+
+.purchase-amount {
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.purchase-tag {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--primary-tint);
+  color: var(--primary-300);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.high-contrast :is(.spending, .purchase:not(.purchase-review), .spending progress) {
+  border: 1px solid var(--border-subtle);
+}
+
+.high-contrast .purchase-review {
+  border-width: 2px;
 }
 
 .card-violet {
@@ -1651,6 +1887,65 @@ button:focus-visible {
   letter-spacing: 0;
 }
 
+.accessibility-settings {
+  display: grid;
+  gap: 24px;
+}
+
+.color-vision-settings > .profile-note {
+  margin-top: 8px;
+}
+
+.color-vision-options {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.color-vision-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-surface);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.color-vision-option:has(:checked) {
+  border-color: var(--primary-500);
+  background: var(--primary-tint);
+}
+
+.color-vision-option input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary-500);
+}
+
+.color-vision-option:has(:focus-visible) {
+  outline: 2px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+.color-swatches {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.color-swatches span {
+  width: 14px;
+  height: 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+
 .toggle {
   flex-shrink: 0;
   appearance: none;
@@ -1731,11 +2026,13 @@ button:focus-visible {
   .reward,
   .quest,
   .balance,
-  .privacy-summary,
+  .spending,
+  .purchase,
   .friends-invite,
   .friends-banner,
   .friend-decline,
-  .friend-add
+  .friend-add,
+  .privacy-summary
 ) img {
   filter: invert(1) hue-rotate(180deg);
 }
@@ -1744,7 +2041,7 @@ button:focus-visible {
   filter: invert(1) hue-rotate(180deg);
 }
 
-.dark-mode :is(.check-in, .week-done, .quest-icon-done, .friend-accept) img {
+.dark-mode :is(.check-in, .week-done, .quest-icon-done, .friend-accept, .tile-arrow) img {
   filter: brightness(0);
 }
 
@@ -1765,6 +2062,46 @@ button:focus-visible {
 .dark-mode .rank-bronze {
   --medal-bg: #36242b;
   --medal-text: #ff8a6b;
+}
+
+:root:is(.color-red-green, .color-blue-yellow) {
+  --image-filter: url("#image-primary");
+}
+
+:root:is(.color-red-green, .color-blue-yellow) img {
+  filter: var(--image-filter);
+}
+
+:root:is(.color-red-green, .color-blue-yellow) :is(
+  .ambient-glow, .welcome-symbol, .streak-symbol, .stages, .credit-card
+) {
+  --image-filter: url("#artwork-primary");
+}
+
+:root:is(.color-red-green, .color-blue-yellow) :is(
+  .welcome-core, .symbol-core, .card-glow-pink, img[src$="/card-chip.svg"]
+) {
+  --image-filter: url("#artwork-accent");
+}
+
+:root:is(.color-red-green, .color-blue-yellow) :is(
+  img[src*="/star"], img[src$="/wallet.svg"], img[src$="/activity-amber.svg"]
+) {
+  --image-filter: url("#image-accent");
+}
+
+:root:is(.color-red-green, .color-blue-yellow) :is(
+  .check-in, .week-done, .quest-icon-done, .tile-arrow
+) {
+  --image-filter: url("#image-foreground");
+}
+
+:root.color-red-green .credit-card {
+  background: linear-gradient(136deg, #003a52, #005a8d);
+}
+
+:root.color-blue-yellow .credit-card {
+  background: linear-gradient(136deg, #003d35, #005c50);
 }
 
 .large-text .page {
@@ -1801,6 +2138,19 @@ button:focus-visible {
 
 .large-text .reward-cost {
   margin-left: 62px;
+}
+
+.large-text .purchase {
+  flex-wrap: wrap;
+}
+
+.large-text .purchase .quest-text {
+  flex-basis: calc(100% - 52px);
+}
+
+.large-text .purchase-amount {
+  align-items: flex-start;
+  margin-left: 52px;
 }
 
 .large-text .week {

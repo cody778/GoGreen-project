@@ -34,13 +34,13 @@ export function bunqStateCookie() {
   });
 }
 
-export async function beginBunqAuthorization(userId: string) {
+export async function beginBunqAuthorization(userId: string, returnTo = "/onboarding/card") {
   const config = getBunqOAuthConfig();
   const state = randomBytes(32).toString("hex");
   const pendingDirectory = join(directory, "pending");
   await mkdir(pendingDirectory, { recursive: true, mode: 0o700 });
   await writeFile(join(pendingDirectory, state), JSON.stringify({
-    userId, expiresAt: Date.now() + 600000,
+    userId, returnTo, expiresAt: Date.now() + 600000,
   }), { flag: "wx", mode: 0o600 });
 
   const url = new URL("https://oauth.bunq.com/auth");
@@ -63,7 +63,8 @@ export async function consumeBunqState(request: Request, userId: string) {
     const pending = JSON.parse(await readFile(path, "utf8"));
     if (pending.userId !== userId) return false;
     await unlink(path);
-    return typeof pending.expiresAt === "number" && pending.expiresAt > Date.now();
+    if (typeof pending.expiresAt !== "number" || pending.expiresAt <= Date.now()) return false;
+    return pending.returnTo === "/profile/bunq" ? "/profile/bunq" : "/onboarding/card";
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
     throw error;
@@ -94,6 +95,12 @@ export async function exchangeBunqCode(code: string) {
 function connectionPath(userId: string) {
   const name = createHash("sha256").update(userId).digest("hex");
   return join(directory, "connections", `${name}.json`);
+}
+
+export async function removeBunqConnection(userId: string) {
+  await unlink(connectionPath(userId)).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== "ENOENT") throw error;
+  });
 }
 
 export async function saveBunqConnection(userId: string, connection: BunqConnection) {

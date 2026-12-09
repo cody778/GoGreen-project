@@ -19,7 +19,22 @@ type BunqItem = {
   CardDebit?: BunqCard;
   CardCredit?: BunqCard;
   Card?: BunqCard;
+  MonetaryAccountBank?: BunqAccount;
+  MonetaryAccountJoint?: BunqAccount;
+  MonetaryAccountSavings?: BunqAccount;
+  MonetaryAccountExternal?: BunqAccount;
+  MonetaryAccountExternalSavings?: BunqAccount;
+  MonetaryAccountCard?: BunqAccount;
+  Payment?: {
+    id: number;
+    created: string;
+    description?: string;
+    counterparty_alias?: { display_name?: string };
+    amount: { value: string; currency: string };
+  };
 };
+
+type BunqAccount = { id: number; status: string; description?: string; currency?: string };
 
 type BunqCard = {
   id: number;
@@ -30,7 +45,7 @@ type BunqCard = {
   primary_account_numbers?: { status?: string; four_digit?: string }[];
 };
 
-async function request(path: string, values?: object, installation?: Installation, token = installation?.token) {
+async function requestPage(path: string, values?: object, installation?: Installation, token = installation?.token) {
   const body = values === undefined ? undefined : JSON.stringify(values);
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -66,8 +81,11 @@ async function request(path: string, values?: object, installation?: Installatio
     }
   }
 
-  const result = JSON.parse(text) as { Response: BunqItem[] };
-  return result.Response;
+  return JSON.parse(text) as { Response: BunqItem[]; Pagination?: { older_url?: string | null } };
+}
+
+async function request(path: string, values?: object, installation?: Installation, token = installation?.token) {
+  return (await requestPage(path, values, installation, token)).Response;
 }
 
 async function createInstallation(apiKey: string): Promise<Installation> {
@@ -130,6 +148,64 @@ export async function listBunqCards(connection: Awaited<ReturnType<typeof create
       active: card.status === "ACTIVE",
     }];
   }).sort((a, b) => Number(b.active) - Number(a.active) || a.id - b.id);
+}
+
+async function loadAccounts(userId: number, installation: Installation, token: string) {
+  const accounts: BunqAccount[] = [];
+  let path: string | undefined = `/user/${userId}/monetary-account?count=200`;
+  while (path) {
+    const page = await requestPage(path, undefined, installation, token);
+    for (const item of page.Response) {
+      const account = item.MonetaryAccountBank ?? item.MonetaryAccountJoint ?? item.MonetaryAccountSavings
+        ?? item.MonetaryAccountExternal ?? item.MonetaryAccountExternalSavings ?? item.MonetaryAccountCard;
+      if (account?.status === "ACTIVE") accounts.push(account);
+    }
+    path = page.Pagination?.older_url?.replace(/^\/v1/, "");
+  }
+  return accounts;
+}
+
+export async function listBunqAccounts(connection: Awaited<ReturnType<typeof createBunqUserConnection>>) {
+  const { installation, accessToken } = connection;
+  const { token, userId } = await openSession(accessToken, installation);
+  if (userId !== connection.userId) throw new Error("The bunq connection belongs to a different user.");
+
+  const accounts = await loadAccounts(userId, installation, token);
+  return accounts.map((account) => ({
+    id: account.id,
+    name: account.description?.trim() || "bunq account",
+    currency: account.currency ?? "",
+  }));
+}
+
+export async function listBunqTransactions(connection: Awaited<ReturnType<typeof createBunqUserConnection>>) {
+  const { installation, accessToken } = connection;
+  const { token, userId } = await openSession(accessToken, installation);
+  if (userId !== connection.userId) throw new Error("The bunq connection belongs to a different user.");
+
+  const accounts = await loadAccounts(userId, installation, token);
+  const transactions = [];
+  for (const account of accounts) {
+    const result = await request(`/user/${userId}/monetary-account/${account.id}/payment?count=3`, undefined, installation, token);
+    for (const { Payment: payment } of result) {
+      if (!payment) continue;
+      transactions.push({
+        id: `${account.id}:${payment.id}`,
+        created: payment.created,
+        description: payment.description?.trim() || payment.counterparty_alias?.display_name?.trim() || "Payment",
+        amount: `${payment.amount.value.replace(/^-/, "−")} ${payment.amount.currency}`,
+      });
+    }
+  }
+
+  return transactions.sort((a, b) => b.created.localeCompare(a.created)).slice(0, 3).map((transaction) => ({
+    id: transaction.id,
+    date: new Date(transaction.created.slice(0, 10)).toLocaleDateString("en-GB", {
+      day: "numeric", month: "short", timeZone: "UTC",
+    }),
+    description: transaction.description,
+    amount: transaction.amount,
+  }));
 }
 
 export async function connectBunq() {

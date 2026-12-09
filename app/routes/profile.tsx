@@ -1,10 +1,11 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/profile";
 import { TabBar } from "../components/tab-bar";
 import { habits } from "../lib/habits";
 import { cardStatsColumns, levelProgress, levelStages, liveStreak, newUserStats, type CardStats } from "../lib/streak";
 import { createSupabaseClient } from "../lib/supabase.server";
+import { removeBunqConnection } from "../lib/bunq-oauth.server";
 
 type ProfileRow = {
   username: string;
@@ -53,13 +54,23 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const intent = (await request.formData()).get("intent");
   const { supabase, headers } = createSupabaseClient(request);
+  if (request.method !== "POST" || request.headers.get("Origin") !== new URL(request.url).origin) {
+    return new Response("Invalid request.", { status: 403, headers });
+  }
+  const intent = (await request.formData()).get("intent");
+  if (intent !== "delete" && intent !== "logout") {
+    return data({ intent: null, error: "Invalid request." }, { status: 400, headers });
+  }
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return redirect("/login", { headers });
 
   if (intent === "delete") {
-    const { error } = await supabase.rpc("delete_account");
-
-    if (error) {
+    try {
+      await removeBunqConnection(auth.user.id);
+      const { error } = await supabase.rpc("delete_account");
+      if (error) throw error;
+    } catch {
       return data(
         { intent, error: "We couldn’t delete your account. Please try again." },
         { status: 500, headers },
@@ -76,7 +87,11 @@ export async function action({ request }: Route.ActionArgs) {
     );
   }
 
-  return redirect("/", { headers });
+  return redirect("/", { status: 303, headers });
+}
+
+export function headers({ loaderHeaders, actionHeaders }: Route.HeadersArgs) {
+  return actionHeaders.has("Cache-Control") ? actionHeaders : loaderHeaders;
 }
 
 export function meta({}: Route.MetaArgs) {
@@ -99,6 +114,11 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
   const navigation = useNavigation();
   const submitting = navigation.formMethod === "POST";
   const deleteDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (actionData?.intent === "delete" && actionData.error && !deleteDialog.current?.open) {
+      deleteDialog.current?.showModal();
+    }
+  }, [actionData]);
 
   return (
     <main className="page profile">
@@ -183,6 +203,11 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
         <h2>Settings</h2>
       </div>
       <div className="settings">
+        <Link to="/profile/bunq">
+          <img src="/home/wallet.svg" alt="" width="20" height="20" />
+          <span>Card & bunq settings</span>
+          <img src="/profile/chevron-right.svg" alt="" width="20" height="20" />
+        </Link>
         <Link to="/friends">
           <img src="/profile/users.svg" alt="" width="20" height="20" />
           <span>Friends</span>
@@ -224,13 +249,16 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
         <button
           type="button"
           className="button button-ghost button-danger"
+          disabled={submitting}
           onClick={() => deleteDialog.current?.showModal()}
         >
           Delete account
         </button>
       </div>
 
-      <dialog ref={deleteDialog} className="confirm" aria-labelledby="delete-title">
+      <dialog ref={deleteDialog} className="confirm" aria-labelledby="delete-title" onCancel={(event) => {
+        if (submitting) event.preventDefault();
+      }}>
         <h2 id="delete-title" className="user-name">Delete your account?</h2>
         <p className="screen-intro">
           Your streak, points and habits will be gone for good. You can’t undo this.
@@ -239,7 +267,7 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
           <p className="field-error" role="alert">{actionData.error}</p>
         )}
         <Form method="post" className="profile-actions">
-          <button type="button" className="button" onClick={() => deleteDialog.current?.close()}>
+          <button type="button" className="button" disabled={submitting} onClick={() => deleteDialog.current?.close()}>
             Keep my account
           </button>
           <button
@@ -249,7 +277,7 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
             className="button button-ghost button-danger"
             disabled={submitting}
           >
-            Delete account
+            {submitting ? "Deleting…" : "Delete account"}
           </button>
         </Form>
       </dialog>

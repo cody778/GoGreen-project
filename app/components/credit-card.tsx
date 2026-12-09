@@ -3,10 +3,11 @@ type CreditCardProps = {
   lastFour: string;
   expiry: string;
   label?: string;
+  saved?: string;
   color?: "violet" | "ocean" | "berry";
 };
 
-export function CreditCard({ holder, lastFour, expiry, label = "GoGreen · Habit card", color = "violet" }: CreditCardProps) {
+export function CreditCard({ holder, lastFour, expiry, label = "GoGreen · Habit card", saved, color = "violet" }: CreditCardProps) {
   return (
     <section className={`credit-card card-${color}`} aria-label="Credit card">
       <img className="card-glow-pink" src="/home/card-glow-pink.svg" alt="" width="300" height="300" />
@@ -17,6 +18,13 @@ export function CreditCard({ holder, lastFour, expiry, label = "GoGreen · Habit
         <p className="card-label">{label}</p>
         <img src="/home/card-chip.svg" alt="" width="36" height="26" />
       </div>
+
+      {saved && (
+        <p className="card-saved">
+          <span className="card-label">Saved</span>
+          {saved}
+        </p>
+      )}
 
       <div className="card-details">
         <p className="card-number" aria-label={/^\d{4}$/.test(lastFour) ? `Card ending in ${lastFour}` : "Card number unavailable"}>
