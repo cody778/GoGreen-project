@@ -626,6 +626,22 @@ button:focus-visible {
   white-space: nowrap;
 }
 
+.transaction-tag {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.transaction-flagged {
+  color: var(--trend-down);
+}
+
+.transaction-sample {
+  display: block;
+  color: var(--text-muted);
+}
+
 .tab-bar {
   position: fixed;
   bottom: 0;
