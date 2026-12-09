@@ -213,11 +213,11 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
           <span className="profile-note">{friendCount}</span>
           <img src="/profile/chevron-right.svg" alt="" width="20" height="20" />
         </Link>
-        <label>
+        <Link to="/profile/notifications">
           <img src="/home/bell.svg" alt="" width="20" height="20" />
           <span>Notifications</span>
-          <input type="checkbox" role="switch" className="toggle" defaultChecked />
-        </label>
+          <img src="/profile/chevron-right.svg" alt="" width="20" height="20" />
+        </Link>
         <Link to="/profile/accessibility">
           <img src="/profile/accessibility.svg" alt="" width="20" height="20" />
           <span>Accessibility</span>
@@ -260,7 +260,7 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
       }}>
         <h2 id="delete-title" className="user-name">Delete your account?</h2>
         <p className="screen-intro">
-          Your streak, points and habits will be gone for good. You can’t undo this.
+          Your streak, points and habits will be gone for good. You can't undo this.
         </p>
         {actionData?.intent === "delete" && (
           <p className="field-error" role="alert">{actionData.error}</p>

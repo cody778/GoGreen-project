@@ -627,6 +627,22 @@ button:focus-visible {
   white-space: nowrap;
 }
 
+.transaction-tag {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.transaction-flagged {
+  color: var(--trend-down);
+}
+
+.transaction-sample {
+  display: block;
+  color: var(--text-muted);
+}
+
 .tab-bar {
   position: fixed;
   bottom: 0;
@@ -1731,6 +1747,43 @@ button:focus-visible {
   outline-offset: 7px;
 }
 
+.notification-list {
+  display: grid;
+  gap: 12px;
+}
+
+.notification {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  background: var(--bg-surface);
+}
+
+.notification > img {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.notification .profile-info {
+  gap: 8px;
+}
+
+.large-text .notification {
+  flex-wrap: wrap;
+}
+
+.large-text .notification .profile-info {
+  flex-basis: 100%;
+  order: 1;
+}
+
+.large-text .notification > img {
+  margin-left: auto;
+}
+
 .profile {
   gap: 16px;
 }
@@ -2047,6 +2100,8 @@ button:focus-visible {
   .balance,
   .spending,
   .purchase,
+  .privacy-summary,
+  .notification
   .friends-invite,
   .friends-banner,
   .friend-decline,

@@ -29,13 +29,13 @@ async function loadCards(userId?: string) {
   }
 }
 
-async function loadTransactions(userId?: string) {
+async function loadTransactions(userId?: string, hasSamples = false) {
   if (!userId) return { transactions: [], transactionMessage: "Log in and connect your bunq account to see your transactions." };
   try {
     const connection = await readBunqConnection(userId);
     if (!connection) return { transactions: [], transactionMessage: "Connect your bunq account to see your transactions." };
     const transactions = await listBunqTransactions(connection);
-    return { transactions, transactionMessage: transactions.length ? null : "No transactions found in your active bunq accounts." };
+    return { transactions, transactionMessage: transactions.length || hasSamples ? null : "No transactions found in your active bunq accounts." };
   } catch {
     return { transactions: [], transactionMessage: "We couldn’t load your bunq transactions. Please try again or reconnect." };
   }
@@ -54,17 +54,39 @@ export async function loader({ request }: Route.LoaderArgs) {
     }, { headers });
   }
 
+  const cardData = await loadCards(auth.user?.id);
+  const { data: samples, error: sampleError } = cardData.cards.length
+    ? await supabase.rpc("load_demo_transactions")
+    : { data: [], error: null };
+  const sampleTransactions = ((samples ?? []) as {
+    id: string; merchant: string; amount_minor: number; currency: string;
+    occurred_at: string; is_flagged: boolean;
+  }[]).map((transaction) => ({
+    id: transaction.id,
+    date: new Date(transaction.occurred_at).toLocaleDateString("en-GB", {
+      day: "numeric", month: "short", timeZone: "Europe/Copenhagen",
+    }),
+    description: transaction.merchant,
+    amount: `${(transaction.amount_minor / 100).toFixed(2).replace(/^-/, "−")} ${transaction.currency}`,
+    isFlagged: transaction.is_flagged,
+  }));
+
   const query = supabase
     .from("card_stats")
     .select(cardStatsColumns);
-  const [{ data: row, error }, cardData, transactionData, { data: profile }] = await Promise.all([
+  const [{ data: row, error }, bankTransactions, { data: profile }] = await Promise.all([
     (auth.user ? query.eq("user_id", auth.user.id) : query.eq("id", "demo")).maybeSingle<CardStats>(),
-    loadCards(auth.user?.id),
-    loadTransactions(auth.user?.id),
+    loadTransactions(auth.user?.id, sampleTransactions.length > 0),
     auth.user
       ? supabase.from("profiles").select("username").eq("id", auth.user.id).maybeSingle<{ username: string }>()
       : { data: null },
   ]);
+  const transactionData = {
+    transactions: [...sampleTransactions, ...bankTransactions.transactions],
+    transactionMessage: sampleError
+      ? "We couldn’t load the sample transactions or update your points. Please try again."
+      : bankTransactions.transactionMessage,
+  };
   const username = profile?.username ?? auth.user?.user_metadata.username ?? "Username";
 
   if (error) {
@@ -156,9 +178,9 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
               )}
             </span>
           </p>
-          <button type="button" className="icon-button" aria-label="Notifications">
+          <Link to="/notifications" className="icon-button" aria-label="Notifications">
             <img src="/home/bell.svg" alt="" width="20" height="20" />
-          </button>
+          </Link>
         </div>
       </header>
 
@@ -268,7 +290,15 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
           {transactions.map((transaction) => (
             <tr key={transaction.id}>
               <td>{transaction.date}</td>
-              <td style={{ overflowWrap: "anywhere" }}>{transaction.description}</td>
+              <td style={{ overflowWrap: "anywhere" }}>
+                {transaction.description}
+                {"isFlagged" in transaction && (
+                  <span className={`transaction-tag${transaction.isFlagged ? " transaction-flagged" : ""}`}>
+                    {transaction.isFlagged ? "Cigarettes · −10 points" : "Normal"}
+                    <span className="transaction-sample">Sample</span>
+                  </span>
+                )}
+              </td>
               <td>{transaction.amount}</td>
             </tr>
           ))}
