@@ -66,7 +66,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Leaderboard · GoGreen" },
+    { title: "Leaderboard · Resetly" },
     { name: "description", content: "See how your streak compares." },
   ];
 }
@@ -124,7 +124,7 @@ export default function Leaderboard({ loaderData }: Route.ComponentProps) {
         ))}
       </ol>
 
-      <Link to="/friends" className="invite">
+      <Link to="/friends?from=leaderboard" className="invite">
         <img src="/home/plus.svg" alt="" width="18" height="18" />
         Invite friends to compete
       </Link>

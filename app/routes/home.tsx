@@ -114,8 +114,8 @@ export function headers({ loaderHeaders }: Route.HeadersArgs) {
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "My card · GoGreen" },
-    { name: "description", content: "Your GoGreen card." },
+    { title: "My card · Resetly" },
+    { name: "description", content: "Your Resetly card." },
   ];
 }
 
@@ -132,7 +132,7 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
       <img className="ambient-glow" src="/home/ambient-glow.svg" alt="" width="480" height="388" />
       <header className="top-bar">
         <div>
-          <p className="greeting">Good evening,</p>
+          <p className="greeting">Welcome,</p>
           <h1 className="user-name">{username}</h1>
         </div>
         <div className="top-actions">
@@ -160,12 +160,7 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
 
       <section className="streak" aria-labelledby="streak-title">
         <div className="streak-symbol" aria-hidden="true">
-          <img className="symbol-glow" src="/home/streak-glow.svg" alt="" width="86" height="86" />
-          <img className="symbol-ring-1" src="/home/streak-ring-1.svg" alt="" width="47.3" height="47.3" />
-          <img className="symbol-ring-2" src="/home/streak-ring-2.png" alt="" width="56.76" height="56.76" />
-          <img className="symbol-core" src="/home/streak-core.svg" alt="" width="61.92" height="61.92" />
-          <img className="symbol-spark-small" src="/home/spark-small.svg" alt="" width="5.16" height="5.16" />
-          <img className="symbol-spark-large" src="/home/spark-large.svg" alt="" width="7.31" height="7.31" />
+          <img src={`/profile/symbol-${progress?.level ?? 1}.svg`} alt="" width="88" height="88" />
         </div>
         <h2 id="streak-title" className="streak-count">
           <span className="streak-number">{streakDays ?? "—"}</span>
@@ -234,7 +229,7 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
       />
       {cardMessage && (
         <p className="card-notice" role="status">
-          {cardMessage} <Link to="/onboarding/card">Connect with bunq</Link>
+          {cardMessage} <Link to="/profile/bunq">Connect with bunq</Link>
         </p>
       )}
 
@@ -244,9 +239,7 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
             <img src="/home/wallet.svg" alt="" width="20" height="20" /> €126
           </span>
           <span className="tile-note tile-note-money">Manage finances</span>
-          <span className="tile-arrow">
-            <img src="/profile/chevron-right.svg" alt="" width="20" height="20" />
-          </span>
+          <span className="tile-arrow" aria-hidden="true" />
         </Link>
         <section className="tile">
           <p className="tile-value">

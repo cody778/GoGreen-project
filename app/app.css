@@ -280,13 +280,6 @@ button:focus-visible {
   max-width: none;
 }
 
-.symbol-glow { top: 0; left: 0; }
-.symbol-ring-1 { top: 19.35px; left: 19.35px; }
-.symbol-ring-2 { top: 14.62px; left: 14.62px; }
-.symbol-core { top: 12.04px; left: 12.04px; }
-.symbol-spark-small { top: 14.23px; left: 55.82px; opacity: 0.8; }
-.symbol-spark-large { top: 69.95px; left: 20.04px; opacity: 0.8; }
-
 .streak-count {
   display: flex;
   align-items: flex-end;
@@ -549,12 +542,15 @@ button:focus-visible {
   align-self: center;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
-  background: var(--primary-500);
 }
 
-.tile-arrow img {
-  filter: brightness(0) invert(1);
+/* Masked so the arrow takes the theme colour; the svg's own colour is baked in. */
+.tile-arrow::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: var(--primary-500);
+  mask: url("/profile/chevron-right.svg") center / contain no-repeat;
 }
 
 .tile-value {
@@ -2037,11 +2033,11 @@ button:focus-visible {
   filter: invert(1) hue-rotate(180deg);
 }
 
-.dark-mode :is(.welcome-symbol, .streak-symbol) img[class*="spark"] {
+.dark-mode .welcome-symbol img[class*="spark"] {
   filter: invert(1) hue-rotate(180deg);
 }
 
-.dark-mode :is(.check-in, .week-done, .quest-icon-done, .friend-accept, .tile-arrow) img {
+.dark-mode :is(.check-in, .week-done, .quest-icon-done, .friend-accept) img {
   filter: brightness(0);
 }
 
@@ -2079,19 +2075,19 @@ button:focus-visible {
 }
 
 :root:is(.color-red-green, .color-blue-yellow) :is(
-  .welcome-core, .symbol-core, .card-glow-pink, img[src$="/card-chip.svg"]
+  .welcome-core, .card-glow-pink, img[src$="/card-chip.svg"]
 ) {
   --image-filter: url("#artwork-accent");
 }
 
 :root:is(.color-red-green, .color-blue-yellow) :is(
-  img[src*="/star"], img[src$="/wallet.svg"], img[src$="/activity-amber.svg"]
+  img[src*="/star"], img[src$="/wallet.svg"], img[src$="/activity-amber.svg"], img[src$="/ticket.svg"]
 ) {
   --image-filter: url("#image-accent");
 }
 
 :root:is(.color-red-green, .color-blue-yellow) :is(
-  .check-in, .week-done, .quest-icon-done, .tile-arrow
+  .check-in, .week-done, .quest-icon-done
 ) {
   --image-filter: url("#image-foreground");
 }

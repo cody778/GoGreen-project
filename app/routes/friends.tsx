@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { data, Form, redirect, useNavigation } from "react-router";
+import { data, Form, redirect, useNavigation, useSearchParams } from "react-router";
 import type { Route } from "./+types/friends";
 import { BackButton } from "../components/back-button";
 import { levelFor } from "../lib/streak";
@@ -65,7 +65,7 @@ export async function action({ request }: Route.ActionArgs) {
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Add friends · GoGreen" },
+    { title: "Add friends · Resetly" },
     { name: "description", content: "Find friends and keep your streaks going together." },
   ];
 }
@@ -74,6 +74,7 @@ export default function Friends({ loaderData, actionData }: Route.ComponentProps
   const { q, username, results, requests, friends, unavailable } = loaderData;
   const busy = useNavigation().formMethod === "POST";
   const [copied, setCopied] = useState(false);
+  const fromLeaderboard = useSearchParams()[0].get("from") === "leaderboard";
 
   async function shareInvite() {
     const link = `${window.location.origin}/signup?invite=${encodeURIComponent(username)}`;
@@ -88,11 +89,12 @@ export default function Friends({ loaderData, actionData }: Route.ComponentProps
   return (
     <main className="page friends">
       <header className="friends-header">
-        <BackButton to="/profile" />
+        <BackButton to={fromLeaderboard ? "/leaderboard" : "/profile"} />
         <h1 className="screen-title">Add friends</h1>
       </header>
 
       <Form method="get" role="search">
+        {fromLeaderboard && <input type="hidden" name="from" value="leaderboard" />}
         <label className="field-input">
           <img src="/friends/search.svg" alt="" width="20" height="20" />
           <input
