@@ -7,7 +7,7 @@ type CreditCardProps = {
   color?: "violet" | "ocean" | "berry";
 };
 
-export function CreditCard({ holder, lastFour, expiry, label = "GoGreen · Habit card", saved, color = "violet" }: CreditCardProps) {
+export function CreditCard({ holder, lastFour, expiry, label = "Resetly · Habit card", saved, color = "violet" }: CreditCardProps) {
   return (
     <section className={`credit-card card-${color}`} aria-label="Credit card">
       <img className="card-glow-pink" src="/home/card-glow-pink.svg" alt="" width="300" height="300" />

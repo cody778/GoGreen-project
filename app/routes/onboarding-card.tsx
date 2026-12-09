@@ -36,8 +36,8 @@ export function headers({ loaderHeaders }: Route.HeadersArgs) {
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Connect your card · GoGreen" },
-    { name: "description", content: "Connect your existing bunq account to GoGreen." },
+    { title: "Connect your card · Resetly" },
+    { name: "description", content: "Connect your existing bunq account to Resetly." },
   ];
 }
 
@@ -58,7 +58,7 @@ export default function OnboardingCard({ loaderData }: Route.ComponentProps) {
         </p>
       </header>
 
-      <CreditCard holder="Your bunq card" lastFour="••••" expiry="MM/YY" />
+      <CreditCard holder="Your bunq card" lastFour="" expiry="" label="bunq" />
 
       {connected ? (
         <p className="card-notice" role="status">Your bunq account is connected.</p>

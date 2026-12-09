@@ -49,7 +49,7 @@ const otherQuests: Quest[] = [
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Quests · GoGreen" },
+    { title: "Quests · Resetly" },
     { name: "description", content: "Earn points with daily quests and spend them on rewards." },
   ];
 }
@@ -73,6 +73,14 @@ export default function Quests({ loaderData }: Route.ComponentProps) {
       progress: checkedInToday ? 1 : 0,
       goal: 1,
       note: checkedInToday ? "Done ✓" : "Check in on the home screen",
+    },
+    {
+      title: "7-day streak",
+      points: 150,
+      icon: "hourglass",
+      progress: Math.min(stats?.streak_days ?? 0, 7),
+      goal: 7,
+      note: stats ? `${Math.min(stats.streak_days, 7)} / 7 days` : "Keep checking in every day",
     },
     ...otherQuests,
   ];

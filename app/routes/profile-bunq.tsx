@@ -56,7 +56,7 @@ export function headers({ loaderHeaders, actionHeaders }: Route.HeadersArgs) {
 }
 
 export function meta() {
-  return [{ title: "Card & bunq settings · GoGreen" }];
+  return [{ title: "Card & bunq settings · Resetly" }];
 }
 
 export default function ProfileBunq({ loaderData, actionData }: Route.ComponentProps) {
@@ -68,7 +68,7 @@ export default function ProfileBunq({ loaderData, actionData }: Route.ComponentP
       <BackButton to="/profile" />
       <header className="onboarding-header">
         <h1 className="screen-title">Card & bunq settings</h1>
-        <p className="screen-intro">Manage your bunq connection to GoGreen.</p>
+        <p className="screen-intro">Manage your bunq connection to Resetly.</p>
       </header>
 
       <p className="card-notice" role="status">
@@ -113,12 +113,12 @@ export default function ProfileBunq({ loaderData, actionData }: Route.ComponentP
         {status !== "disconnected" && (
           <Form method="post">
             <button type="submit" name="intent" value="disconnect" className="button button-ghost button-danger" disabled={submitting}>
-              Disconnect from GoGreen
+              Disconnect from Resetly
             </button>
           </Form>
         )}
         <p className="profile-note">
-          Disconnecting removes your saved connection from GoGreen. To revoke access in bunq too, open Profile → Settings → Security → My app connections in the bunq app.
+          Disconnecting removes your saved connection from Resetly. To revoke access in bunq too, open Profile → Settings → Security → My app connections in the bunq app.
         </p>
       </div>
     </main>

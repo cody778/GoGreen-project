@@ -50,7 +50,7 @@ async function requestPage(path: string, values?: object, installation?: Install
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     "Cache-Control": "no-cache",
-    "User-Agent": "GoGreen/1.0",
+    "User-Agent": "Resetly/1.0",
     "X-Bunq-Client-Request-Id": randomUUID(),
   };
 
@@ -104,7 +104,7 @@ async function createInstallation(apiKey: string): Promise<Installation> {
 }
 
 async function registerDevice(apiKey: string, installation: Installation) {
-  const result = await request("/device-server", { description: "GoGreen", secret: apiKey }, installation);
+  const result = await request("/device-server", { description: "Resetly", secret: apiKey }, installation);
   const deviceId = result.find((item) => item.Id)?.Id?.id;
   if (!deviceId) throw new Error("bunq did not return a device ID.");
   installation.deviceId = deviceId;
