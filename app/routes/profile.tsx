@@ -145,12 +145,11 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
 
       <ul className="profile-stats" aria-label="Your stats">
         {statTiles.map((stat) => (
-          <li key={stat.label}>
+          <li key={stat.label} data-label={stat.label}>
             <span className="user-name" style={{ color: stat.color }}>
               {stat.value?.toLocaleString("en-GB") ?? "—"}
-            </span>
-            <span className="profile-note">{stat.label}</span>
-          </li>
+              <span className="sr-inline"> {stat.label.toLowerCase()}</span>
+            </span>          </li>
         ))}
       </ul>
 
@@ -208,7 +207,7 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
           <span>Card & bunq settings</span>
           <img src="/profile/chevron-right.svg" alt="" width="20" height="20" />
         </Link>
-        <Link to="/friends">
+        <Link to="/friends" aria-label={`Friends, ${friendCount} ${friendCount === 1 ? "friend" : "friends"}`}>
           <img src="/profile/users.svg" alt="" width="20" height="20" />
           <span>Friends</span>
           <span className="profile-note">{friendCount}</span>

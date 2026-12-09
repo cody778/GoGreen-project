@@ -244,7 +244,10 @@ button:focus-visible {
 }
 
 .points-trend {
+  display: inline-block;
+  margin-left: 6px;
   color: var(--trend-up);
+  vertical-align: middle;
 }
 
 .points-trend-down {
@@ -281,10 +284,8 @@ button:focus-visible {
 }
 
 .streak-count {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
   margin-bottom: -4px;
+  line-height: 1;
   font-family: var(--font-display);
   white-space: nowrap;
 }
@@ -297,6 +298,7 @@ button:focus-visible {
 }
 
 .streak-unit {
+  margin-left: 4px;
   color: var(--text-secondary);
   font-size: 19px;
   font-weight: 600;
@@ -544,7 +546,6 @@ button:focus-visible {
   height: 28px;
 }
 
-/* Masked so the arrow takes the theme colour; the svg's own colour is baked in. */
 .tile-arrow::before {
   content: "";
   width: 20px;
@@ -1402,6 +1403,19 @@ button:focus-visible {
   white-space: nowrap;
 }
 
+.sr-inline {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  white-space: pre;
+}
+
+.balance-main {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
 .balance-label {
   font-size: 12px;
   font-weight: 600;
@@ -1766,6 +1780,15 @@ button:focus-visible {
 .profile-stats {
   display: flex;
   gap: 10px;
+}
+
+.profile-stats li::after {
+  content: attr(data-label);
+  content: attr(data-label) / "";
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 .profile-stats li {
