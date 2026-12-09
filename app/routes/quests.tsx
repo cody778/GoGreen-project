@@ -91,8 +91,11 @@ export default function Quests({ loaderData }: Route.ComponentProps) {
 
       <section className="balance" aria-label="Your points">
         <div className="balance-text">
-          <span className="balance-label">Your points</span>
-          <strong className="balance-number">{stats?.points.toLocaleString("en-GB") ?? "—"}</strong>
+          <p className="balance-main">
+            <span className="balance-label">Your points</span>
+            <br />
+            <strong className="balance-number">{stats?.points.toLocaleString("en-GB") ?? "—"}</strong>
+          </p>
           {checkedInToday && <span className="balance-note">+{CHECK_IN_POINTS} earned today</span>}
           {!stats && <span className="balance-note">Your points couldn’t be loaded.</span>}
         </div>
@@ -111,7 +114,7 @@ export default function Quests({ loaderData }: Route.ComponentProps) {
             <span className="quest-title">{reward.title}</span>
             <span className="quest-note">{reward.note}</span>
           </span>
-          <button type="button" className="reward-cost">
+          <button type="button" className="reward-cost" aria-label={`${reward.cost.toLocaleString("en-GB")} points`}>
             {reward.cost.toLocaleString("en-GB")} pts
           </button>
         </div>
@@ -134,8 +137,7 @@ export default function Quests({ loaderData }: Route.ComponentProps) {
                   <span className="quest-title">{quest.title}</span>
                   <span className="quest-reward">
                     <img src="/quests/star-small.svg" alt="" width="14" height="14" />
-                    +{quest.points}
-                    <span className="sr-only"> points</span>
+                    <span>+{quest.points}<span className="sr-inline"> points</span></span>
                   </span>
                 </span>
                 <progress value={quest.progress} max={quest.goal} aria-label={`${quest.title} progress`} />

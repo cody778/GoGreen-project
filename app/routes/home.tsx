@@ -161,19 +161,23 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
         <div className="top-actions">
           <p className="points-pill">
             <img src="/home/star.svg" alt="" width="18" height="18" />
-            <span className="sr-only">Points: </span>
-            {stats?.points.toLocaleString("en-GB") ?? "—"}
-            {stats && stats.points_trend !== "steady" && (
-              <span
-                className={`points-trend${stats.points_trend === "down" ? " points-trend-down" : ""}`}
-                role="img"
-                aria-label={stats.points_trend === "up" ? "Points increasing" : "Points decreasing"}
-              >
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d={stats.points_trend === "up" ? "M12 4 22 20H2Z" : "M2 4h20L12 20Z"} />
-                </svg>
-              </span>
-            )}
+            <span>
+              <span className="sr-inline">Points: </span>
+              {stats?.points.toLocaleString("en-GB") ?? "—"}
+              {stats && stats.points_trend !== "steady" && (
+                <>
+                  <span
+                    className={`points-trend${stats.points_trend === "down" ? " points-trend-down" : ""}`}
+                    aria-hidden="true"
+                  >
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                      <path d={stats.points_trend === "up" ? "M12 4 22 20H2Z" : "M2 4h20L12 20Z"} />
+                    </svg>
+                  </span>
+                  <span className="sr-inline">, {stats.points_trend === "up" ? "increasing" : "decreasing"}</span>
+                </>
+              )}
+            </span>
           </p>
           <Link to="/notifications" className="icon-button" aria-label="Notifications">
             <img src="/home/bell.svg" alt="" width="20" height="20" />
@@ -186,20 +190,15 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
           <img src={`/profile/symbol-${progress?.level ?? 1}.svg`} alt="" width="88" height="88" />
         </div>
         <h2 id="streak-title" className="streak-count">
-          <span className="streak-number">{streakDays ?? "—"}</span>
+          <span className="streak-number">{streakDays ?? "—"}</span>{" "}
           <span className="streak-unit">day streak</span>
         </h2>
-        <div className="streak-labels">
+        <div className="streak-labels" aria-hidden="true">
           {progress && <span className="level">Level {progress.level}</span>}
           {progress && <span>{progress.label}</span>}
         </div>
         {progress && (
-          <progress
-            value={progress.value}
-            max={progress.max}
-            aria-labelledby="streak-title"
-            aria-valuetext={progress.label}
-          />
+          <progress value={progress.value} max={progress.max} aria-hidden="true" />
         )}
       </section>
 
@@ -219,7 +218,7 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
         <p className="field-error" role="alert">{actionData.error}</p>
       )}
 
-      <ol className="week" aria-label="This week">
+      <ol className="week" aria-hidden="true">
         {week.map((day) => (
           <li key={day.name} aria-label={`${day.name}: ${day.state}`}>
             <span className={day.isToday ? "week-label-today" : undefined}>
