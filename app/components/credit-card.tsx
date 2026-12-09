@@ -1,3 +1,5 @@
+import { MoneyAmount } from "./money-amount";
+
 type CreditCardProps = {
   holder: string;
   lastFour: string;
@@ -23,7 +25,7 @@ export function CreditCard({ holder, lastFour, expiry, label = "Resetly · Habit
       {saved && (
         <p className="card-saved">
           <span className="card-label">{savedLabel}</span>
-          {saved}
+          <MoneyAmount value={saved} />
         </p>
       )}
 

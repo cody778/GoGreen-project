@@ -551,12 +551,24 @@ button:focus-visible {
   grid-column: 1 / -1;
   min-width: 0;
   font-size: clamp(18px, 5vw, 22px);
-  white-space: normal;
+  white-space: nowrap;
 }
 
 .money-tile .tile-value > span {
+  flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
+}
+
+.money-amount {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.money-amount > span {
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .money-tile .tile-value > img {
@@ -1795,9 +1807,9 @@ button:focus-visible {
 .money .card-saved {
   top: 44px;
   gap: 3px;
-  max-width: 66%;
+  width: 66%;
   font-size: clamp(24px, 7vw, 36px);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
   text-align: right;
 }
 

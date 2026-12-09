@@ -1,10 +1,11 @@
-import { useState } from "react";
-import { data, Form, Link, redirect, useNavigation } from "react-router";
+import { useEffect, useState } from "react";
+import { data, Form, Link, redirect, useNavigation, useRevalidator } from "react-router";
 import type { Route } from "./+types/home";
 import { CreditCard } from "../components/credit-card";
+import { MoneyAmount } from "../components/money-amount";
 import { TabBar } from "../components/tab-bar";
 import { createSupabaseClient } from "../lib/supabase.server";
-import { cardStatsColumns, checkInWeek, levelProgress, liveStreak, newUserStats, type CardStats } from "../lib/streak";
+import { cardStatsColumns, checkInDay, checkInWeek, levelProgress, liveStreak, newUserStats, nextCheckInAt, type CardStats } from "../lib/streak";
 import { readBunqConnection } from "../lib/bunq-oauth.server";
 import { listBunqCards, listBunqTransactions } from "../lib/bunq.server";
 import { loadDemoTransactions } from "../lib/demo-transactions.server";
@@ -144,6 +145,31 @@ export function meta({}: Route.MetaArgs) {
 
 export default function Home({ loaderData, actionData }: Route.ComponentProps) {
   const { username, stats, activityUnavailable, checkedInToday, week, cards, cardMessage, transactions, transactionMessage, moneySaved } = loaderData;
+  const { revalidate } = useRevalidator();
+
+  useEffect(() => {
+    let day = checkInDay();
+    let timer: ReturnType<typeof setTimeout>;
+    const refreshDay = () => {
+      clearTimeout(timer);
+      const today = checkInDay();
+      if (today !== day) {
+        day = today;
+        void revalidate();
+      }
+      timer = setTimeout(refreshDay, nextCheckInAt() - Date.now() + 50);
+    };
+    refreshDay();
+    window.addEventListener("focus", refreshDay);
+    window.addEventListener("pageshow", refreshDay);
+    document.addEventListener("visibilitychange", refreshDay);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("focus", refreshDay);
+      window.removeEventListener("pageshow", refreshDay);
+      document.removeEventListener("visibilitychange", refreshDay);
+    };
+  }, [revalidate]);
   const submitting = useNavigation().formMethod === "POST";
   const [selectedCardId, setSelectedCardId] = useState<number>();
   const card = cards.find((card) => card.id === selectedCardId) ?? cards[0];
@@ -258,7 +284,7 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
       <div className="tiles">
         <Link to="/money" className="tile tile-button money-tile">
           <span className="tile-value">
-            <img src="/home/wallet.svg" alt="" width="20" height="20" /> <span>{moneySaved?.replaceAll("\u00a0", " ") ?? "—"}</span>
+            <img src="/home/wallet.svg" alt="" width="20" height="20" /> <MoneyAmount value={moneySaved ?? "—"} />
           </span>
           <span className="tile-note tile-note-money">Finances</span>
           <span className="tile-arrow" aria-hidden="true" />
