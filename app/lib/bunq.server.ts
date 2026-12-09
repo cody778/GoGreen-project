@@ -178,7 +178,8 @@ export async function listBunqAccounts(connection: Awaited<ReturnType<typeof cre
   }));
 }
 
-export async function listBunqTransactions(connection: Awaited<ReturnType<typeof createBunqUserConnection>>) {
+export async function listBunqTransactions(connection: Awaited<ReturnType<typeof createBunqUserConnection>>, limit = 3) {
+  const count = Math.max(1, Math.min(50, Math.trunc(limit) || 3));
   const { installation, accessToken } = connection;
   const { token, userId } = await openSession(accessToken, installation);
   if (userId !== connection.userId) throw new Error("The bunq connection belongs to a different user.");
@@ -186,19 +187,19 @@ export async function listBunqTransactions(connection: Awaited<ReturnType<typeof
   const accounts = await loadAccounts(userId, installation, token);
   const transactions = [];
   for (const account of accounts) {
-    const result = await request(`/user/${userId}/monetary-account/${account.id}/payment?count=3`, undefined, installation, token);
+    const result = await request(`/user/${userId}/monetary-account/${account.id}/payment?count=${count}`, undefined, installation, token);
     for (const { Payment: payment } of result) {
       if (!payment) continue;
       transactions.push({
         id: `${account.id}:${payment.id}`,
         created: payment.created,
-        description: payment.description?.trim() || payment.counterparty_alias?.display_name?.trim() || "Payment",
+        description: payment.counterparty_alias?.display_name?.trim() || payment.description?.trim() || "Payment",
         amount: `${payment.amount.value.replace(/^-/, "−")} ${payment.amount.currency}`,
       });
     }
   }
 
-  return transactions.sort((a, b) => b.created.localeCompare(a.created)).slice(0, 3).map((transaction) => ({
+  return transactions.sort((a, b) => b.created.localeCompare(a.created)).slice(0, count).map((transaction) => ({
     id: transaction.id,
     date: new Date(transaction.created.slice(0, 10)).toLocaleDateString("en-GB", {
       day: "numeric", month: "short", timeZone: "UTC",

@@ -7,6 +7,8 @@ import { createSupabaseClient } from "../lib/supabase.server";
 import { cardStatsColumns, checkInWeek, levelProgress, liveStreak, newUserStats, type CardStats } from "../lib/streak";
 import { readBunqConnection } from "../lib/bunq-oauth.server";
 import { listBunqCards, listBunqTransactions } from "../lib/bunq.server";
+import { loadDemoTransactions } from "../lib/demo-transactions.server";
+import { calculateStreakSavings, formatMoney, readMoneyPreferences } from "../lib/money";
 
 const previewStats: CardStats = {
   points: 250,
@@ -48,6 +50,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (authError && authError.name !== "AuthSessionMissingError") {
     return data({
       username: "Username", stats: null, activityUnavailable: true,
+      moneySaved: null,
       checkedInToday: false, week: checkInWeek(null),
       cards: [], cardMessage: "Please log in again to load your card.",
       transactions: [], transactionMessage: "Please log in again to load your transactions.",
@@ -55,31 +58,22 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   const cardData = await loadCards(auth.user?.id);
-  const { data: samples, error: sampleError } = cardData.cards.length
-    ? await supabase.rpc("load_demo_transactions")
-    : { data: [], error: null };
-  const sampleTransactions = ((samples ?? []) as {
-    id: string; merchant: string; amount_minor: number; currency: string;
-    occurred_at: string; is_flagged: boolean;
-  }[]).map((transaction) => ({
-    id: transaction.id,
-    date: new Date(transaction.occurred_at).toLocaleDateString("en-GB", {
-      day: "numeric", month: "short", timeZone: "Europe/Copenhagen",
-    }),
-    description: transaction.merchant,
-    amount: `${(transaction.amount_minor / 100).toFixed(2).replace(/^-/, "−")} ${transaction.currency}`,
-    isFlagged: transaction.is_flagged,
-  }));
+  const { transactions: sampleTransactions, error: sampleError } = cardData.cards.length
+    ? await loadDemoTransactions(supabase)
+    : { transactions: [], error: null };
 
   const query = supabase
     .from("card_stats")
     .select(cardStatsColumns);
-  const [{ data: row, error }, bankTransactions, { data: profile }] = await Promise.all([
+  const [{ data: row, error }, bankTransactions, { data: profile }, { data: savedHabits, error: habitsError }] = await Promise.all([
     (auth.user ? query.eq("user_id", auth.user.id) : query.eq("id", "demo")).maybeSingle<CardStats>(),
     loadTransactions(auth.user?.id, sampleTransactions.length > 0),
     auth.user
       ? supabase.from("profiles").select("username").eq("id", auth.user.id).maybeSingle<{ username: string }>()
       : { data: null },
+    auth.user
+      ? supabase.from("user_habits").select("habits").eq("user_id", auth.user.id).maybeSingle<{ habits: string[] }>()
+      : { data: null, error: null },
   ]);
   const transactionData = {
     transactions: [...sampleTransactions, ...bankTransactions.transactions],
@@ -94,6 +88,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     return data({
       username,
       stats,
+      moneySaved: null,
       activityUnavailable: !!auth.user,
       checkedInToday: false,
       week: checkInWeek(stats),
@@ -103,8 +98,14 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   const streak = liveStreak(row ?? (auth.user ? newUserStats : previewStats));
+  const names = savedHabits?.habits ?? [];
+  const preferences = readMoneyPreferences(auth.user?.user_metadata.habit_spending, names);
+  const moneySaved = !habitsError && names.length > 0 && preferences.habits.length === names.length
+    ? formatMoney(calculateStreakSavings(preferences, streak.stats.streak_days), preferences.currency)
+    : null;
   return data({
     username,
+    moneySaved,
     ...streak,
     activityUnavailable: false,
     week: checkInWeek(streak.stats),
@@ -142,7 +143,7 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home({ loaderData, actionData }: Route.ComponentProps) {
-  const { username, stats, activityUnavailable, checkedInToday, week, cards, cardMessage, transactions, transactionMessage } = loaderData;
+  const { username, stats, activityUnavailable, checkedInToday, week, cards, cardMessage, transactions, transactionMessage, moneySaved } = loaderData;
   const submitting = useNavigation().formMethod === "POST";
   const [selectedCardId, setSelectedCardId] = useState<number>();
   const card = cards.find((card) => card.id === selectedCardId) ?? cards[0];
@@ -256,11 +257,11 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
       )}
 
       <div className="tiles">
-        <Link to="/money" className="tile tile-button">
+        <Link to="/money" className="tile tile-button money-tile">
           <span className="tile-value">
-            <img src="/home/wallet.svg" alt="" width="20" height="20" /> €126
+            <img src="/home/wallet.svg" alt="" width="20" height="20" /> <span>{moneySaved?.replaceAll("\u00a0", " ") ?? "—"}</span>
           </span>
-          <span className="tile-note tile-note-money">Manage finances</span>
+          <span className="tile-note tile-note-money">Finances</span>
           <span className="tile-arrow" aria-hidden="true" />
         </Link>
         <section className="tile">

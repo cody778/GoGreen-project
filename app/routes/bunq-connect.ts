@@ -2,6 +2,7 @@ import { redirect, redirectDocument } from "react-router";
 import type { Route } from "./+types/bunq-connect";
 import { beginBunqAuthorization, getBunqOAuthConfig } from "../lib/bunq-oauth.server";
 import { createSupabaseClient } from "../lib/supabase.server";
+import { bunqReturnTo } from "../lib/bunq-return";
 
 export function loader() {
   return redirect("/onboarding/card");
@@ -15,7 +16,7 @@ export async function action({ request }: Route.ActionArgs) {
   }
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return redirect("/login", { headers });
-  const returnTo = (await request.formData()).get("returnTo") === "/profile/bunq" ? "/profile/bunq" : "/onboarding/card";
+  const returnTo = bunqReturnTo((await request.formData()).get("returnTo"));
 
   try {
     const config = getBunqOAuthConfig();

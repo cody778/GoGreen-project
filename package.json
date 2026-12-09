@@ -6,6 +6,7 @@
     "build": "react-router build",
     "dev": "react-router dev",
     "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test tests/*.test.mjs",
     "typecheck": "react-router typegen && tsc"
   },
   "dependencies": {
