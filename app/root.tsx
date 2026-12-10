@@ -5,8 +5,10 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
   useRouteLoaderData,
 } from "react-router";
+import { useEffect } from "react";
 
 import type { Route } from "./+types/root";
 import { ImageAssets } from "./components/image-assets";
@@ -52,6 +54,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const heading = document.querySelector("h1");
+    if (!heading) return;
+    heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+  }, [pathname]);
+
   return <Outlet />;
 }
 

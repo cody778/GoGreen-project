@@ -90,8 +90,8 @@ export default function Login({ actionData }: Route.ComponentProps) {
       </Form>
 
       <p className="divider">or</p>
-      <Link to="/404" className="button button-secondary">Continue with Apple</Link>
-      <Link to="/404" className="button button-secondary">Continue with Google</Link>
+      <Link to="/404" className="button button-secondary" aria-disabled="true">Continue with Apple</Link>
+      <Link to="/404" className="button button-secondary" aria-disabled="true">Continue with Google</Link>
 
       <p className="signup-login">
         Don’t have an account? <Link to="/signup">Sign up</Link>

@@ -255,7 +255,7 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
       )}
 
       <div className="tiles">
-        <Link to="/money" className="tile tile-button">
+        <Link to="/money" className="tile tile-button" aria-label="Manage finances, €126 saved">
           <span className="tile-value">
             <img src="/home/wallet.svg" alt="" width="20" height="20" /> €126
           </span>

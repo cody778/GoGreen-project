@@ -114,7 +114,7 @@ export default function Quests({ loaderData }: Route.ComponentProps) {
             <span className="quest-title">{reward.title}</span>
             <span className="quest-note">{reward.note}</span>
           </span>
-          <button type="button" className="reward-cost" aria-label={`${reward.cost.toLocaleString("en-GB")} points`}>
+          <button type="button" className="reward-cost" aria-disabled="true" aria-label={`${reward.cost.toLocaleString("en-GB")} points`}>
             {reward.cost.toLocaleString("en-GB")} pts
           </button>
         </div>
@@ -140,7 +140,12 @@ export default function Quests({ loaderData }: Route.ComponentProps) {
                     <span>+{quest.points}<span className="sr-inline"> points</span></span>
                   </span>
                 </span>
-                <progress value={quest.progress} max={quest.goal} aria-label={`${quest.title} progress`} />
+                <progress
+                  value={quest.progress}
+                  max={quest.goal}
+                  aria-label={`${quest.title} progress`}
+                  aria-valuetext={`${Math.round(Math.min(quest.progress / quest.goal, 1) * 100)}%`}
+                />
                 <span className="quest-note">{quest.note}</span>
               </span>
             </li>

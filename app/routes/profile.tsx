@@ -174,7 +174,12 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
           <p className="profile-note">Your streak couldn’t be loaded.</p>
         ) : (
           <div className="level-progress">
-            <progress value={progress.value} max={progress.max} aria-label="Progress to the next level" />
+            <progress
+              value={progress.value}
+              max={progress.max}
+              aria-label="Progress to the next level"
+              aria-valuetext={`${Math.round((progress.value / progress.max) * 100)}%`}
+            />
             <p className="profile-note">{progress.label}</p>
           </div>
         )}
@@ -223,7 +228,7 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
           <span>Accessibility</span>
           <img src="/profile/chevron-right.svg" alt="" width="20" height="20" />
         </Link>
-        <button type="button">
+        <button type="button" aria-disabled="true">
           <img src="/profile/shield.svg" alt="" width="20" height="20" />
           <span>Privacy policy</span>
           <img src="/profile/chevron-right.svg" alt="" width="20" height="20" />

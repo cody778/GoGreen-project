@@ -100,7 +100,7 @@ export default function OnboardingHabits({ loaderData, actionData }: Route.Compo
             {habit.name}
           </button>
         ))}
-        <button type="button" className="habit-chip habit-chip-custom">
+        <button type="button" className="habit-chip habit-chip-custom" aria-disabled="true">
           <img src="/onboarding/plus.svg" alt="" width="20" height="20" />
           Add your own
         </button>
@@ -120,7 +120,7 @@ export default function OnboardingHabits({ loaderData, actionData }: Route.Compo
           className="button"
           disabled={selectedHabits.length === 0 || submitting}
         >
-          {submitting ? "Saving…" : `${editing ? "Save" : "Continue"} · ${selectedHabits.length} selected`}
+          {submitting ? "Saving…" : <>{editing ? "Save" : "Continue"} <span aria-hidden="true">·</span> {selectedHabits.length} selected</>}
         </button>
       </Form>
     </main>

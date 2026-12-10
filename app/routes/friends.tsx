@@ -149,8 +149,9 @@ export default function Friends({ loaderData, actionData }: Route.ComponentProps
         <span className="quest-icon">
           <img src="/onboarding/link.svg" alt="" width="20" height="20" />
         </span>
-        <span role="status">{copied ? "Invite link copied" : "Share invite link"}</span>
+        <span>{copied ? "Invite link copied" : "Share invite link"}</span>
       </button>
+      <p className="sr-only" role="status">{copied ? "Invite link copied" : ""}</p>
 
       <p className="friends-banner">
         <img src="/home/star.svg" alt="" width="20" height="20" />
@@ -159,7 +160,7 @@ export default function Friends({ loaderData, actionData }: Route.ComponentProps
 
       {requests.length > 0 && (
         <section className="friends-section" aria-labelledby="requests-title">
-          <h2 id="requests-title" className="section-title">Friend requests · {requests.length}</h2>
+          <h2 id="requests-title" className="section-title">Friend requests <span aria-hidden="true">·</span> {requests.length}</h2>
           <ul className="friends-list">
             {requests.map((person) => (
               <PersonRow key={person.username} person={person}>
@@ -193,7 +194,7 @@ export default function Friends({ loaderData, actionData }: Route.ComponentProps
       )}
 
       <section className="friends-section" aria-labelledby="friends-title">
-        <h2 id="friends-title" className="section-title">Your friends · {friends.length}</h2>
+        <h2 id="friends-title" className="section-title">Your friends <span aria-hidden="true">·</span> {friends.length}</h2>
         {friends.length === 0 ? (
           <p className="quest-note">No friends yet. Search for someone or share your invite link.</p>
         ) : (
@@ -202,8 +203,8 @@ export default function Friends({ loaderData, actionData }: Route.ComponentProps
               <PersonRow key={person.username} person={person}>
                 <span className="rank-days">
                   <strong>{person.streak_days}</strong>
-                  <span aria-hidden="true">d</span>
-                  <span className="sr-only"> days</span>
+                  <span className="rank-unit" aria-hidden="true">d</span>
+                  <span className="sr-inline"> days</span>
                 </span>
               </PersonRow>
             ))}
@@ -220,7 +221,7 @@ function PersonRow({ person, children }: { person: Person; children: React.React
       <span className="avatar" aria-hidden="true">{person.username.slice(0, 2).toUpperCase()}</span>
       <span className="rank-name">
         <span>{person.username}</span>
-        <span className="rank-handle">@{person.username} · Level {levelFor(person.streak_days)}</span>
+        <span className="rank-handle"><span aria-hidden="true">@{person.username} · </span>Level {levelFor(person.streak_days)}</span>
       </span>
       {children}
     </li>

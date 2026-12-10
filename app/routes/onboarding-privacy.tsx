@@ -39,7 +39,7 @@ export default function OnboardingPrivacy() {
             </p>
           </div>
         </div>
-        <button type="button" className="policy-link">
+        <button type="button" className="policy-link" aria-disabled="true">
           <img src="/onboarding/link.svg" alt="" width="18" height="18" />
           Read the full Privacy Policy
         </button>

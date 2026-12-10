@@ -107,18 +107,18 @@ export default function Leaderboard({ loaderData }: Route.ComponentProps) {
             aria-current={player.you ? "true" : undefined}
           >
             <span className="rank-number">
-              <span className="sr-only">Place </span>
+              <span className="sr-inline">Place </span>
               {player.rank.toLocaleString("en-GB")}
             </span>
             <span className="avatar" aria-hidden="true">{initials(player)}</span>
             <span className="rank-name">
               <span>{player.name}</span>
-              <span className="rank-handle">@{player.handle} · Level {player.level}</span>
+              <span className="rank-handle"><span aria-hidden="true">@{player.handle} · </span>Level {player.level}</span>
             </span>
             <span className="rank-days">
               <strong>{player.days}</strong>
-              <span aria-hidden="true">d</span>
-              <span className="sr-only"> days</span>
+              <span className="rank-unit" aria-hidden="true">d</span>
+              <span className="sr-inline"> days</span>
             </span>
           </li>
         ))}

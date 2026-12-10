@@ -169,6 +169,10 @@ button {
   cursor: pointer;
 }
 
+h1:focus {
+  outline: none;
+}
+
 a:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--primary-500);
@@ -1258,13 +1262,15 @@ button:focus-visible {
 }
 
 .rank-days {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  white-space: nowrap;
   color: var(--text-muted);
   font-size: 13px;
   font-weight: 500;
   line-height: 1.35;
+}
+
+.rank-unit {
+  margin-left: 6px;
 }
 
 .rank-days strong {

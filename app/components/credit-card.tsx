@@ -27,12 +27,16 @@ export function CreditCard({ holder, lastFour, expiry, label = "Resetly · Habit
       )}
 
       <div className="card-details">
-        <p className="card-number" aria-label={/^\d{4}$/.test(lastFour) ? `Card ending in ${lastFour}` : "Card number unavailable"}>
-          ••••  ••••  ••••  {lastFour || "••••"}
+        <p className="card-number">
+          <span aria-hidden="true">••••  ••••  ••••  {lastFour || "••••"}</span>
+          <span className="sr-inline">{/^\d{4}$/.test(lastFour) ? `Card ending in ${lastFour}` : "Card number unavailable"}</span>
         </p>
         <div className="card-bottom">
           <span>{holder}</span>
-          <span aria-label={expiry ? `Expires ${expiry}` : "Expiry unavailable"}>{expiry || "MM/YY"}</span>
+          <span>
+            <span aria-hidden="true">{expiry || "MM/YY"}</span>
+            <span className="sr-inline">{expiry ? `Expires ${expiry}` : "Expiry unavailable"}</span>
+          </span>
         </div>
       </div>
     </section>
