@@ -91,7 +91,8 @@ export default function Quests({ loaderData }: Route.ComponentProps) {
 
       <section className="balance" aria-label="Your points">
         <div className="balance-text">
-          <p className="balance-main">
+          {stats && <p className="sr-only">Your points: {stats.points.toLocaleString("en-GB")}</p>}
+          <p className="balance-main" aria-hidden="true">
             <span className="balance-label">Your points</span>
             <br />
             <strong className="balance-number">{stats?.points.toLocaleString("en-GB") ?? "—"}</strong>
