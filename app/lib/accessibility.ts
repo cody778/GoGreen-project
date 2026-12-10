@@ -7,6 +7,6 @@ export const accessibilityOptions = [
 
 export const colorVisionOptions = [
   { name: "", label: "Default colors", note: "Original app palette", colors: ["#5943bc", "#805000"] },
-  { name: "color-red-green", label: "Red–green", note: "Blue and amber palette", colors: ["#005a8d", "#805000"] },
-  { name: "color-blue-yellow", label: "Blue–yellow", note: "Teal and rose palette", colors: ["#005c50", "#9b2451"] },
+  { name: "color-red-green", label: "Protanopia / Deuteranopia", note: "Blue and amber palette", colors: ["#005a8d", "#805000"] },
+  { name: "color-blue-yellow", label: "Tritanopia", note: "Teal and rose palette", colors: ["#005c50", "#9b2451"] },
 ] as const;

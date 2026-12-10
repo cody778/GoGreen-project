@@ -16,6 +16,7 @@ import { readAccessibility } from "./lib/accessibility.server";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
+  { rel: "icon", type: "image/svg+xml", href: "/profile/symbol-2.svg" },
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   {
     rel: "preconnect",
