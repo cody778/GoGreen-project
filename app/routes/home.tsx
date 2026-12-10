@@ -235,7 +235,14 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
       )}
 
       <Form method="post">
-        <button type="submit" className="check-in" disabled={checkedInToday || submitting}>
+        <button
+          type="submit"
+          className="check-in"
+          aria-disabled={checkedInToday || submitting}
+          onClick={(event) => {
+            if (checkedInToday || submitting) event.preventDefault();
+          }}
+        >
           <img src="/home/check-large.svg" alt="" width="20" height="20" />{" "}
           {checkedInToday ? "Checked in for today" : submitting ? "Checking in…" : "Check in for today"}
         </button>
