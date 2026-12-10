@@ -1,13 +1,16 @@
+import { MoneyAmount } from "./money-amount";
+
 type CreditCardProps = {
   holder: string;
   lastFour: string;
   expiry: string;
   label?: string;
   saved?: string;
+  savedLabel?: string;
   color?: "violet" | "ocean" | "berry";
 };
 
-export function CreditCard({ holder, lastFour, expiry, label = "Resetly · Habit card", saved, color = "violet" }: CreditCardProps) {
+export function CreditCard({ holder, lastFour, expiry, label = "Resetly · Habit card", saved, savedLabel = "Saved", color = "violet" }: CreditCardProps) {
   return (
     <section className={`credit-card card-${color}`} aria-label="Credit card">
       <img className="card-glow-pink" src="/home/card-glow-pink.svg" alt="" width="300" height="300" />
@@ -21,8 +24,8 @@ export function CreditCard({ holder, lastFour, expiry, label = "Resetly · Habit
 
       {saved && (
         <p className="card-saved">
-          <span className="card-label">Saved</span>
-          {saved}
+          <span className="card-label">{savedLabel}</span>
+          <MoneyAmount value={saved} />
         </p>
       )}
 

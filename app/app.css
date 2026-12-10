@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 @font-face {
   font-family: "OpenDyslexic";
@@ -17,7 +17,7 @@
 }
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
+  --font-sans: "Roboto", ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-display: "Fredoka", var(--font-sans);
 }
@@ -541,6 +541,48 @@ button:focus-visible {
   background: var(--bg-elevated);
 }
 
+.money-tile {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) 18px;
+}
+
+.money-tile .tile-arrow {
+  width: 18px;
+  grid-area: 2 / 2;
+}
+
+.money-tile .tile-value {
+  grid-column: 1 / -1;
+  min-width: 0;
+  font-size: clamp(18px, 5vw, 22px);
+  white-space: nowrap;
+}
+
+.money-tile .tile-value > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.money-amount {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.money-amount > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.money-tile .tile-value > img {
+  flex-shrink: 0;
+}
+
+.money-tile .tile-note {
+  white-space: nowrap;
+}
+
 .tile-arrow {
   display: grid;
   grid-area: 1 / 2 / 3;
@@ -954,6 +996,7 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
+  max-width: 100%;
   padding: 14px 18px 14px 16px;
   border: 1px solid var(--border-strong);
   border-radius: 20px;
@@ -962,7 +1005,16 @@ button:focus-visible {
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.1px;
-  white-space: nowrap;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.habit-chip img {
+  flex-shrink: 0;
+}
+
+.habit-chip span {
+  min-width: 0;
 }
 
 .habit-chip[aria-pressed="true"] {
@@ -975,6 +1027,27 @@ button:focus-visible {
   border: 1.5px dashed var(--primary-300);
   background: transparent;
   color: var(--primary-300);
+}
+
+.custom-habit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  background: var(--bg-surface);
+}
+
+.custom-habit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.custom-habit-actions .button {
+  flex: 1 1 110px;
+  padding: 14px 16px;
 }
 
 .onboarding-actions {
@@ -1623,6 +1696,149 @@ button:focus-visible {
   margin-top: 0;
 }
 
+.money .section-head,
+.spending-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.spending-caption {
+  margin-bottom: 8px;
+}
+
+.spending-edit {
+  color: var(--primary-300);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.spending-setup-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.habit-skip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.habit-skip input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary-500);
+}
+
+.habit-skip input:focus-visible {
+  outline: 2px solid var(--primary-500);
+  outline-offset: 3px;
+}
+
+.spending-settings-button {
+  margin-bottom: 8px;
+  padding-block: 14px;
+}
+
+.streak-savings-note {
+  text-align: center;
+}
+
+.spending-select {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.spending-select select {
+  min-width: 0;
+  width: 100%;
+  height: 58px;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+.spending-select select:focus-visible {
+  outline: 2px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+.habit-budget {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.habit-budget legend {
+  max-width: 100%;
+  padding-right: 12px;
+  color: var(--text-primary);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.habit-budget legend img {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.habit-frequency {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.money .card-saved {
+  top: 44px;
+  gap: 3px;
+  width: 66%;
+  font-size: clamp(24px, 7vw, 36px);
+  white-space: nowrap;
+  text-align: right;
+}
+
+.money .card-saved .card-label {
+  font-size: 10px;
+}
+
+.money .purchase .quest-title,
+.money .spending-row > .quest-title {
+  overflow-wrap: anywhere;
+}
+
+.money .spending-row > img {
+  flex-shrink: 0;
+}
+
+.money .purchase-amount,
+.money .spending-amount {
+  max-width: 48%;
+  white-space: normal;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
 .spending-total {
   color: var(--primary-300);
 }

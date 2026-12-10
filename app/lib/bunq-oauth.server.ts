@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createCookie } from "react-router";
 import type { createBunqUserConnection } from "./bunq.server";
+import { bunqReturnTo } from "./bunq-return";
 
 type BunqConnection = Awaited<ReturnType<typeof createBunqUserConnection>>;
 const directory = ".bunq-oauth";
@@ -40,7 +41,7 @@ export async function beginBunqAuthorization(userId: string, returnTo = "/onboar
   const pendingDirectory = join(directory, "pending");
   await mkdir(pendingDirectory, { recursive: true, mode: 0o700 });
   await writeFile(join(pendingDirectory, state), JSON.stringify({
-    userId, returnTo, expiresAt: Date.now() + 600000,
+    userId, returnTo: bunqReturnTo(returnTo), expiresAt: Date.now() + 600000,
   }), { flag: "wx", mode: 0o600 });
 
   const url = new URL("https://oauth.bunq.com/auth");
@@ -64,7 +65,7 @@ export async function consumeBunqState(request: Request, userId: string) {
     if (pending.userId !== userId) return false;
     await unlink(path);
     if (typeof pending.expiresAt !== "number" || pending.expiresAt <= Date.now()) return false;
-    return pending.returnTo === "/profile/bunq" ? "/profile/bunq" : "/onboarding/card";
+    return bunqReturnTo(pending.returnTo);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
     throw error;

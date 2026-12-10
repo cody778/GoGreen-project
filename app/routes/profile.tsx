@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import type { Route } from "./+types/profile";
 import { TabBar } from "../components/tab-bar";
-import { habits } from "../lib/habits";
+import { getHabit } from "../lib/habits";
 import { cardStatsColumns, levelProgress, levelStages, liveStreak, newUserStats, type CardStats } from "../lib/streak";
 import { createSupabaseClient } from "../lib/supabase.server";
 import { removeBunqConnection } from "../lib/bunq-oauth.server";
@@ -189,12 +189,12 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
         <h2>My habits</h2>
       </div>
       <div className="habits">
-        {habits
-          .filter((habit) => selectedHabits.includes(habit.name))
+        {selectedHabits
+          .map(getHabit)
           .map((habit) => (
             <span key={habit.name} className="habit-chip">
               <img src={habit.icon} alt="" width="20" height="20" />
-              {habit.name}
+              <span>{habit.name}</span>
             </span>
           ))}
         <Link to="/profile/habits" className="habit-chip habit-chip-custom">
